@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slawn Design — Canlı Stil Önizlemesi</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px 56px;
+      background: #111214;
+      color: #f2f2f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header { margin-bottom: 28px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    header p { margin: 0; font-size: 13px; color: rgba(242, 242, 240, 0.62); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #181a1e;
+      display: flex;
+      flex-direction: column;
+      transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 200ms ease, box-shadow 220ms ease;
+    }
+    .card.selected {
+      border-color: #7ee081;
+      box-shadow: 0 0 0 2px rgba(126, 224, 129, 0.35), 0 18px 40px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+    }
+    .stage {
+      padding: 26px 24px 24px;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+    .headline {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+    }
+    .body-sample {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+    .mini-surface {
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .mini-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-meta strong { font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--ink); }
+    .mini-meta span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .mini-cta {
+      border: 0;
+      padding: 9px 15px;
+      border-radius: var(--btn-radius);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 160ms ease;
+    }
+    .mini-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .mini-cta:active { transform: scale(0.96); }
+    .swatches {
+      padding: 14px 18px;
+      background: #14161a;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .swatch i {
+      display: block;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .swatch span { color: rgba(242, 242, 240, 0.56); font-size: 10px; }
+    .swatch code { font-family: ui-monospace, monospace; font-size: 10.5px; color: rgba(242, 242, 240, 0.88); }
+    .fonts-line {
+      font-size: 11.5px;
+      color: rgba(242, 242, 240, 0.68);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .pick-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f2f2f0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .pick-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .card.selected .pick-btn { background: #7ee081; color: #0c170d; border-color: #7ee081; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Stil Yönü Önizlemesi — Görmeden Seçme</h1>
+      <p>Renk paleti, gerçek Türkçe fontlar ve yüzey dokusunu canlı karşılaştırıp seç.</p>
+    </header>
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <script>
+    // Ajan bu diziyi proje temasına özel 2-3 seçenekle doldurup kullanıcıya sunar.
+    const DIRECTIONS = [
+      {
+        id: 'A',
+        name: 'İsviçre Atölye · Sıcak Kemik',
+        motion: 'snappy',
+        googleFonts: ['Bricolage+Grotesque:wght@600;700', 'IBM+Plex+Sans:wght@400;600', 'IBM+Plex+Mono:wght@400;500'],
+        displayFont: "'Bricolage Grotesque', sans-serif",
+        sansFont: "'IBM Plex Sans', sans-serif",
+        monoFont: "'IBM Plex Mono', monospace",
+        headline: 'Saf tasarım, net odak.',
+        body: 'Göz yormayan boşluk ve keskin tipografiyle Türkçe karakterler (ğ, ş, ı, İ, ö, ü, ç) pürüzsüz görünür.',
+        sampleTitle: 'Haftalık Deneyim',
+        sampleValue: '₺1.850 · 01:42',
+        ctaText: 'Keşfet →',
+        tokens: {
+          bg: '#F4F2EC',
+          surface: '#FFFFFF',
+          ink: '#171715',
+          inkMuted: '#5C5B55',
+          accent: '#D94B26',
+          accentInk: '#FFFFFF',
+          rule: 'rgba(23, 23, 21, 0.12)',
+          radius: '6px',
+          btnRadius: '4px'
+        }
+      },
+      {
+        id: 'B',
+        name: 'Editoryal Kâğıt · Derin Yosun',
+        motion: 'editorial',
+        googleFonts: ['Fraunces:opsz,wght@9..144,600', 'Source+Sans+3:wght@400;600', 'JetBrains+Mono:wght@400;500'],
+        displayFont: "'Fraunces', serif",
+        sansFont: "'Source Sans 3', sans-serif",
+        monoFont: "'JetBrains Mono', monospace",
+        headline: 'Sakin, zamansız okuma.',
+        body: 'Doğal kâğıt sıcaklığı ve serif karakteriyle içerik öne çıkar; ğ, ş, ı, İ, ö, ü, ç harfleri kusursuz oturur.',
+        sampleTitle: 'Seçilmiş Koleksiyon',
+        sampleValue: '₺1.850 · 01:42',
+        ctaText: 'İncele →',
+        tokens: {
+          bg: '#F7F1E5',
+          surface: '#FDFBF6',
+          ink: '#1E241C',
+          inkMuted: '#5B6256',
+          accent: '#3E5C3A',
+          accentInk: '#F7F1E5',
+          rule: 'rgba(30, 36, 28, 0.12)',
+          radius: '12px',
+          btnRadius: '999px'
+        }
+      },
+      {
+        id: 'C',
+        name: 'Gece Camı · Obsidyen',
+        motion: 'spring',
+        googleFonts: ['Manrope:wght@400;600;700', 'IBM+Plex+Mono:wght@400;500'],
+        displayFont: "'Manrope', sans-serif",
+        sansFont: "'Manrope', sans-serif",
+        monoFont: "'IBM Plex Mono', monospace",
+        headline: 'Hızlı, dingin gece yüzeyi.',
+        body: 'Yüksek kontrastlı koyu cam katmanlar ve yumuşak yay fiziğiyle ğ, ş, ı, İ, ö, ü, ç harfleri net okunur.',
+        sampleTitle: 'Aktif Oturum',
+        sampleValue: '₺1.850 · 01:42',
+        ctaText: 'Başla →',
+        tokens: {
+          bg: '#0E1217',
+          surface: 'rgba(255, 255, 255, 0.06)',
+          ink: '#F2F5F8',
+          inkMuted: 'rgba(242, 245, 248, 0.64)',
+          accent: '#6EA8FE',
+          accentInk: '#0A1018',
+          rule: 'rgba(255, 255, 255, 0.12)',
+          radius: '14px',
+          btnRadius: '10px'
+        }
+      }
+    ];
+
+    // Load Google Fonts dynamically
+    const families = [...new Set(DIRECTIONS.flatMap((d) => d.googleFonts || []))];
+    if (families.length) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?${families.map((f) => 'family=' + f).join('&')}&display=swap`;
+      document.head.appendChild(link);
+    }
+
+    const grid = document.getElementById('grid');
+    DIRECTIONS.forEach((d) => {
+      const t = d.tokens;
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.style.setProperty('--bg', t.bg);
+      card.style.setProperty('--surface', t.surface);
+      card.style.setProperty('--ink', t.ink);
+      card.style.setProperty('--ink-muted', t.inkMuted);
+      card.style.setProperty('--accent', t.accent);
+      card.style.setProperty('--accent-ink', t.accentInk);
+      card.style.setProperty('--rule', t.rule);
+      card.style.setProperty('--radius', t.radius);
+      card.style.setProperty('--btn-radius', t.btnRadius);
+      card.style.setProperty('--font-display', d.displayFont);
+      card.style.setProperty('--font-sans', d.sansFont);
+      card.style.setProperty('--font-mono', d.monoFont);
+
+      card.innerHTML = `
+        <div class="stage">
+          <div class="stage-top">
+            <span>Seçenek ${d.id} · ${d.name}</span>
+            <span>${d.motion}</span>
+          </div>
+          <h2 class="headline">${d.headline}</h2>
+          <p class="body-sample">${d.body}</p>
+          <div class="mini-surface">
+            <div class="mini-meta">
+              <strong>${d.sampleTitle}</strong>
+              <span>${d.sampleValue}</span>
+            </div>
+            <button type="button" class="mini-cta">${d.ctaText}</button>
+          </div>
+        </div>
+        <div class="swatches">
+          <div class="swatch-row">
+            <div class="swatch"><i style="background:${t.bg}"></i><span>Zemin</span><code>${t.bg}</code></div>
+            <div class="swatch"><i style="background:${t.surface}"></i><span>Yüzey</span><code>${t.surface.slice(0, 9)}</code></div>
+            <div class="swatch"><i style="background:${t.ink}"></i><span>Metin</span><code>${t.ink}</code></div>
+            <div class="swatch"><i style="background:${t.accent}"></i><span>Vurgu</span><code>${t.accent}</code></div>
+          </div>
+          <div class="fonts-line">
+            <span><strong>Başlık:</strong> ${d.displayFont.split(',')[0].replace(/'/g, '')}</span>
+            <span><strong>Gövde:</strong> ${d.sansFont.split(',')[0].replace(/'/g, '')}</span>
+            <span><strong>Mono:</strong> ${d.monoFont.split(',')[0].replace(/'/g, '')}</span>
+          </div>
+          <button type="button" class="pick-btn">Seçenek ${d.id}'yi İşaretle</button>
+        </div>
+      `;
+
+      card.querySelector('.pick-btn').addEventListener('click', () => {
+        document.querySelectorAll('.card').forEach((c) => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

@@ -44,7 +44,7 @@ git clone https://github.com/muhammeddolan-sketch/slawn-design.git ~/.claude/ski
 
 ## Öne Çıkan Özellikler
 
-1. **Uyarlanabilir (Dallanan) Tercih Görüşmesi (Aşama 0):** Tüm soruları tek seferde statik şıklarla sormaz; sonraki soruları kullanıcının bir önceki cevabına göre daraltır.
+1. **Uyarlanabilir Brifing + Canlı Görsel Stil Önizlemesi (Aşama 0 & 0.5):** Soruları bir önceki cevaba göre dallandırır; kullanıcıya renk/font/doku seçtirirken kör metin listesi yerine [assets/slawn-stil-onizleme.html](./assets/slawn-stil-onizleme.html) ile **gerçek renk kutuları, yüklenmiş Türkçe fontlar ve mini bileşenli canlı kartlar** gösterir.
 2. **Önce `DESIGN.md` Temel Tasarım Belgesi:** Mod B'de tek satır kod yazmadan önce renk token'ları, yazı fontları, tema atmosferi, scrollbar, yerleşim mimarisi ve kırmızı çizgileri sabitler.
 3. **AI Slop, Kolaj & Surface Reskin Yasağı:** Klişe mor/cyan neon glow, gereksiz kart içinde kart istismarı, fotoğraf üstüne düz 2B kutu kolajı ve sadece renk değiştirip "yeni tasarım" deme refleksini engeller.
 4. **Tema Atmosferi & Görsel Tutarlılık:** Seçilen temayı yalnızca renk değişkeniyle bırakmaz; okunurluğu ve hızı bozmadan ortam ışığı, doku ve dünyaya özgü mikro-kopya kurgular; ön plan öğelerinin sahne sınırlarında kesilmesini ve perspektif uyumsuzluğunu denetler.
@@ -62,8 +62,9 @@ slawn-design/
 ├── README.md                              # Kurulum ve genel bakış
 ├── LICENSE                                # MIT Lisansı
 ├── assets/
-│   ├── slawn-motion.css                   # Sıfır bağımlılıklı hareket & mikro-etkileşim stilleri
-│   └── slawn-motion.js                    # Kayan sekme göstergesi, switch & modal hareket motoru
+│   ├── slawn-motion.css                   # Sıfır bağımlılıklı hareket & mikro-etkileşim stilleri (v2.0)
+│   ├── slawn-motion.js                    # 6 hareket ailesi, atlama-güvenli reveal & canlı sayaç motoru (v2.0)
+│   └── slawn-stil-onizleme.html           # Aşama 0.5 canlı renk, gerçek font ve yüzey dokusu önizleme panosu
 ├── scripts/
 │   ├── dom-audit.js                       # Salt-okunur canlı DOM, kontrast, reveal ve a11y tarayıcısı
 │   └── sprite-cutout.py                   # Saf beyaz veya fark-alfa arka planı şeffaf PNG sprite'a çeviren araç

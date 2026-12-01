@@ -54,6 +54,9 @@ Canlı bir arayüzü gerçek bir kullanıcı gibi gezerek **kanıtlı hata/UX ra
 - **Tur 1 — Görsel Dünya & Ruh (1 soru):** Hangi görsel dünya ve karakter hedefleniyor?
 - **Tur 2 — Cevaba Özel Derinleştirme (1–2 soru):** Tur 1 cevabının alt-dünyasına özel şıklar sun (ör. *Frutiger Aero* seçildiyse yalnızca onun alt-dünyaları ve yerleşim seçenekleri; alakasız Brutalist/Monokrom şıklar gösterme).
 - **Tur 3 — Atmosfer, Ses & Kırmızı Çizgiler (gerekirse 1 soru):** Zarif mikro-animasyonlar varsayılan olarak açıktır; ek olarak özel görsel/sprite veya Web Audio mikro ses efektlerinin istenip istenmediğini ve kırmızı çizgileri netleştir.
+- **Aşama 0.5 — Canlı Görsel Stil Önizlemesi *(Kör Seçim Yasağı)*:** Kullanıcıya nadir renk paletlerini, font çiftlerini veya yüzey dokularını **yalnızca düz metinle adlandırıp kör seçim yaptırma!** Renk/font/stil kararı verilirken [assets/slawn-stil-onizleme.html](./assets/slawn-stil-onizleme.html) şablonunu seçilen 2–3 yönle doldurup canlı önizleme sun:
+  - **Sohbet içi HTML destekleyen ajanlarda (ör. Antigravity `generative_ui`):** 2–3 canlı renk/font/doku kartını doğrudan sohbet içinde etkileşimli widget olarak göster.
+  - **Diğer ajanlarda (Claude Code / Cursor / Codex):** Geçici tek dosyalık `.slawn-stil-onizleme.html` üretip tarayıcıda aç (veya yan yana ekran görüntüsü göster); kullanıcı gözüyle görüp onayladıktan sonra geçici dosyayı temizle ve `DESIGN.md` + uygulamaya geç.
 
 ---
 
@@ -161,3 +164,4 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
 - Hazır şeffaf PNG sprite kesici: [scripts/sprite-cutout.py](./scripts/sprite-cutout.py)
 - Hazır salt-okunur DOM/kontrast/taşma tarayıcısı: [scripts/dom-audit.js](./scripts/dom-audit.js)
 - Hazır sıfır-bağımlılıklı animasyon kütüphanesi: [assets/slawn-motion.css](./assets/slawn-motion.css) · [assets/slawn-motion.js](./assets/slawn-motion.js)
+- Hazır canlı görsel stil önizleme panosu (Aşama 0.5): [assets/slawn-stil-onizleme.html](./assets/slawn-stil-onizleme.html)
