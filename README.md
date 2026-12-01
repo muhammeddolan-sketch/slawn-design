@@ -1,0 +1,84 @@
+# `slawn-design`
+
+> **Canlı arayüzlerde gerçek bir kullanıcı gibi gezerek kanıtlı hata/UX raporu çıkaran (Mod A) veya klişesiz, sıfır AI-slop, tutarlı tasarım sistemi (`DESIGN.md`), tema atmosferi, özel görseller/sprite'lar ve sıfır bağımlılıklı fiziksel hareketlerle arayüzü baştan kurgulayıp doğrulayan (Mod B) iki modlu AI ajan tasarım & denetim skill'i.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Agents](https://img.shields.io/badge/Agents-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor%20%7C%20Codex-blue)](#kurulum)
+
+---
+
+## Kurulum
+
+### 1. Tek Komutla (`skills` CLI)
+```bash
+npx skills add muhammeddolan-sketch/slawn-design
+```
+
+### 2. Manuel Kurulum (Antigravity / Claude Code / Cursor / Codex)
+Depoyu ajanınızın global skill dizinine klonlayın:
+
+```bash
+# Antigravity / Genel ajan skill dizini
+git clone https://github.com/muhammeddolan-sketch/slawn-design.git ~/.agents/skills/slawn-design
+
+# veya Claude Code
+git clone https://github.com/muhammeddolan-sketch/slawn-design.git ~/.claude/skills/slawn-design
+```
+
+> **Not:** `scripts/sprite-cutout.py` kullanmak isterseniz Python 3 ve `Pillow` (`pip install pillow`) gerekir. Diğer tüm modüller ve `slawn-motion` kütüphanesi **sıfır bağımlılıklıdır**.
+
+---
+
+## İki Modlu Protokol
+
+| Mod | Ne zaman kullanılır? | Aşama 0 Görüşmesi | Koda dokunur mu? |
+|---|---|---|---|
+| **Mod A — Salt-Okunur Keşif & UX Denetimi** | *"Arayüzü gez, hataları bul, UX incelemesi yap"* | ❌ Atlanır | ❌ Hayır (salt-okunur) |
+| **Mod B — Yaratıcı Yeniden Tasarım & Uygulama** | *"Arayüzü yeniden tasarla / daha özgün yap"* | ✅ Dallanan brifing | ✅ Konsept onayından sonra yazar |
+
+- **Öncelik sırası:** `Proje kuralları (AGENTS.md / CLAUDE.md) > Kullanıcı tercihi > Bu skill`.
+- **Varsayılan sade ve sessizdir:** Ses efektleri, yoğun animasyonlar ve özel görseller yalnızca kullanıcı Mod B'de açıkça istediğinde eklenir.
+- **Hedef Ortamlar:** Web (`localhost` & canlı), Masaüstü (Tauri / WebView2 / Electron — CDP), Mobil / Duyarlı (`375×812`) ve Android Emülatör.
+
+---
+
+## Öne Çıkan Özellikler
+
+1. **Uyarlanabilir (Dallanan) Tercih Görüşmesi (Aşama 0):** Tüm soruları tek seferde statik şıklarla sormaz; sonraki soruları kullanıcının bir önceki cevabına göre daraltır.
+2. **Önce `DESIGN.md` Temel Tasarım Belgesi:** Mod B'de tek satır kod yazmadan önce renk token'ları, yazı fontları, tema atmosferi, scrollbar, yerleşim mimarisi ve kırmızı çizgileri sabitler.
+3. **AI Slop, Kolaj & Surface Reskin Yasağı:** Klişe mor/cyan neon glow, gereksiz kart içinde kart istismarı, fotoğraf üstüne düz 2B kutu kolajı ve sadece renk değiştirip "yeni tasarım" deme refleksini engeller.
+4. **Tema Atmosferi & Görsel Tutarlılık:** Seçilen temayı yalnızca renk değişkeniyle bırakmaz; okunurluğu ve hızı bozmadan ortam ışığı, doku ve dünyaya özgü mikro-kopya kurgular; ön plan öğelerinin sahne sınırlarında kesilmesini ve perspektif uyumsuzluğunu denetler.
+5. **Otomatik DOM & Erişilebilirlik Tarayıcısı (`scripts/dom-audit.js`):** Yatay taşma, kırık görsel, etiketsiz düğme, `<44px` mobil hedefler, sızan checkbox'lar, `opacity: 0` kalan scroll-reveal bölümleri, yapışkan header kontrast riski, dekoratif katman çakışmaları ve klavyesiz tıklanabilir öğeleri saniyeler içinde tarar.
+6. **Sıfır Bağımlılıklı Hareket Kütüphanesi (`assets/slawn-motion.*`):** `spring`, `snappy`, `silk` ve `none` profilleriyle kayan sekme göstergeleri, yaylı switch'ler, modal geçişleri ve CTA mikro-hareketleri (`prefers-reduced-motion` tam destekli).
+7. **Zorunlu Gözle Doğrulama & Sıfır Kontrolsüz Yüzey Kapısı:** Her modalı, sekmeyi, temayı ve `375×812` mobil görünümü canlı açıp ekran görüntüsünü gözle doğrulamadan "bitti" demez.
+
+---
+
+## Dosya Yapısı
+
+```text
+slawn-design/
+├── SKILL.md                               # İki modlu ana protokol, Aşama 0 ve Öz-Eleştiri Kapısı
+├── README.md                              # Kurulum ve genel bakış
+├── LICENSE                                # MIT Lisansı
+├── assets/
+│   ├── slawn-motion.css                   # Sıfır bağımlılıklı hareket & mikro-etkileşim stilleri
+│   └── slawn-motion.js                    # Kayan sekme göstergesi, switch & modal hareket motoru
+├── scripts/
+│   ├── dom-audit.js                       # Salt-okunur canlı DOM, kontrast, reveal ve a11y tarayıcısı
+│   └── sprite-cutout.py                   # Saf beyaz veya fark-alfa arka planı şeffaf PNG sprite'a çeviren araç
+└── references/
+    ├── design-md-sablonu.md               # Mod B başlangıç DESIGN.md şablonu
+    ├── denetim-kontrol-listesi.md         # 8 boyutlu Hata Avı + İyileştirme Fikri kontrol listesi
+    ├── iyi-arayuz-puf-noktalari.md        # AI Slop kara listesi, UI Craft, scrollbar, sahne tutarlılığı & atmosfer
+    ├── kategori-referanslari.md           # Kategori bazlı dünya standardı tasarım referansları
+    ├── ortam-rehberi.md                   # Web, Tauri/Electron CDP, Mobil/Android bağlantı tarifleri
+    ├── rapor-sablonu.md                   # Kanıtlı bulgu kartları ve Önce → Sonra fikir matrisi
+    └── ses-ve-hareket-receteleri.md       # 4 estetik dünya için katmanlı Web Audio ve yaylı hareket reçeteleri
+```
+
+---
+
+## Lisans
+
+Bu proje [MIT Lisansı](./LICENSE) ile lisanslanmıştır. Dilediğiniz gibi kullanabilir, uyarlayabilir ve paylaşabilirsiniz.

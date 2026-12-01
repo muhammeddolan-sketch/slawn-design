@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Slawn Motion v1.0.0 — Zero-Dependency UI Craft Animation Library
+   8 Core Primitives · 4 Motion Profiles (spring | snappy | silk | none)
+   Respects prefers-reduced-motion AND [data-hareket="azalt"].
+   ========================================================================== */
+
+:root,
+[data-motion="spring"] {
+    --sm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --sm-ease-spring: cubic-bezier(0.32, 1.28, 0.52, 1);
+    --sm-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --sm-dur-fast: 140ms;
+    --sm-dur-mid: 240ms;
+    --sm-dur-glide: 360ms;
+    --sm-dur-switch: 280ms;
+    --sm-press-scale: 0.96;
+
+    /* Optional surface tokens (inherit project vars if defined) */
+    --sm-indicator-bg: var(--glass-elevated, var(--surface, rgba(255, 255, 255, 0.85)));
+    --sm-indicator-border: var(--edge-outer, var(--border, rgba(0, 0, 0, 0.08)));
+    --sm-indicator-shadow: var(--shadow-sm, 0 2px 10px rgba(0, 0, 0, 0.08));
+    --sm-indicator-radius: var(--radius-pill, 999px);
+    --sm-accent: var(--accent, #225be0);
+    --sm-accent-soft: var(--accent-soft, rgba(34, 91, 224, 0.14));
+}
+
+[data-motion="snappy"] {
+    --sm-ease: cubic-bezier(0.2, 0, 0, 1);
+    --sm-ease-spring: cubic-bezier(0.2, 0, 0, 1);
+    --sm-ease-pop: cubic-bezier(0.2, 0, 0, 1);
+    --sm-dur-fast: 90ms;
+    --sm-dur-mid: 150ms;
+    --sm-dur-glide: 190ms;
+    --sm-dur-switch: 160ms;
+    --sm-press-scale: 0.975;
+}
+
+[data-motion="silk"] {
+    --sm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sm-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --sm-ease-pop: cubic-bezier(0.22, 1, 0.36, 1);
+    --sm-dur-fast: 150ms;
+    --sm-dur-mid: 220ms;
+    --sm-dur-glide: 280ms;
+    --sm-dur-switch: 220ms;
+    --sm-press-scale: 0.98;
+}
+
+/* ==========================================================================
+   1. 2D Sliding Switch / Tab / Nav / Chip Indicator
+   Always anchored at top:0; left:0; positioned via offsetLeft/offsetTop.
+   ========================================================================== */
+[data-slawn-indicator],
+.sm-indicator-host {
+    position: relative;
+}
+
+.sm-indicator {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 0 !important;
+    border-radius: var(--sm-indicator-radius);
+    background: var(--sm-indicator-bg);
+    border: 1px solid var(--sm-indicator-border);
+    box-shadow: var(--sm-indicator-shadow);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, width, height;
+    transition:
+        transform var(--sm-dur-glide) var(--sm-ease-spring),
+        width var(--sm-dur-glide) var(--sm-ease-spring),
+        height var(--sm-dur-glide) var(--sm-ease-spring),
+        opacity var(--sm-dur-fast) ease;
+}
+
+.sm-indicator.sm-no-transition {
+    transition: none !important;
+}
+
+.sm-indicator-host > :not(.sm-indicator) {
+    position: relative;
+    z-index: 1;
+}
+
+.sm-indicator-host > .active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   2. Spring Toggle Switch (iOS/macOS Press-Stretch Physics)
+   ========================================================================== */
+[data-slawn-switch] .sm-switch-track,
+.sm-switch .sm-switch-track {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex: 0 0 44px;
+    border-radius: 999px;
+    background: var(--edge-strong, rgba(120, 128, 144, 0.35));
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+    transition: background-color var(--sm-dur-mid) var(--sm-ease), box-shadow var(--sm-dur-mid) var(--sm-ease);
+}
+
+[data-slawn-switch] .sm-switch-track::before,
+.sm-switch .sm-switch-track::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    transition:
+        transform var(--sm-dur-switch) var(--sm-ease-pop),
+        width var(--sm-dur-fast) var(--sm-ease);
+}
+
+[data-slawn-switch]:active .sm-switch-track::before,
+.sm-switch:active .sm-switch-track::before {
+    width: 22px;
+}
+
+[data-slawn-switch] input:checked + .sm-switch-track,
+.sm-switch input:checked + .sm-switch-track {
+    background: var(--sm-accent);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--sm-accent-soft);
+}
+
+[data-slawn-switch] input:checked + .sm-switch-track::before,
+.sm-switch input:checked + .sm-switch-track::before {
+    transform: translateX(20px);
+}
+
+[data-slawn-switch]:active input:checked + .sm-switch-track::before,
+.sm-switch:active input:checked + .sm-switch-track::before {
+    transform: translateX(16px);
+    width: 22px;
+}
+
+/* ==========================================================================
+   3. Spring Checkbox Pop
+   ========================================================================== */
+[data-slawn-check],
+.sm-check {
+    transition: background-color var(--sm-dur-fast) var(--sm-ease), border-color var(--sm-dur-fast) var(--sm-ease), transform var(--sm-dur-fast) var(--sm-ease-pop);
+}
+
+[data-slawn-check]:active,
+.sm-check:active {
+    transform: scale(0.9);
+}
+
+/* ==========================================================================
+   4. Modal, Drawer & Popover Entrance
+   ========================================================================== */
+@keyframes smFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes smModalPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.965); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes smDrawerUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes smPopoverIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+[data-slawn-modal].show,
+[data-slawn-modal].open,
+[data-slawn-modal][style*="display: flex"],
+[data-slawn-modal][style*="display: block"] {
+    animation: smFadeIn var(--sm-dur-fast) var(--sm-ease) both;
+}
+
+[data-slawn-modal].show > *,
+[data-slawn-modal].open > *,
+[data-slawn-modal][style*="display: flex"] > *,
+[data-slawn-modal][style*="display: block"] > * {
+    animation: smModalPop var(--sm-dur-mid) var(--sm-ease) both;
+}
+
+[data-slawn-drawer].open {
+    animation: smDrawerUp var(--sm-dur-mid) var(--sm-ease) both;
+}
+
+[data-slawn-popover]:not([hidden]) {
+    animation: smPopoverIn var(--sm-dur-fast) var(--sm-ease) both;
+}
+
+/* ==========================================================================
+   5. Tab Panel Reveal
+   ========================================================================== */
+@keyframes smPanelReveal {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+[data-slawn-panel]:not([hidden]) {
+    animation: smPanelReveal var(--sm-dur-mid) var(--sm-ease) both;
+}
+
+/* ==========================================================================
+   6. Tactile Press & Hover Lift
+   ========================================================================== */
+[data-slawn-press] {
+    transition: transform var(--sm-dur-fast) var(--sm-ease-pop), background-color var(--sm-dur-fast) var(--sm-ease), border-color var(--sm-dur-fast) var(--sm-ease), color var(--sm-dur-fast) var(--sm-ease);
+}
+
+[data-slawn-press]:active {
+    transform: scale(var(--sm-press-scale));
+}
+
+[data-slawn-lift] {
+    transition: transform var(--sm-dur-mid) var(--sm-ease), box-shadow var(--sm-dur-mid) var(--sm-ease), border-color var(--sm-dur-fast) var(--sm-ease);
+}
+
+[data-slawn-lift]:hover {
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   7. Staggered List / Card Reveal (capped at first 12 items so big lists stay instant)
+   ========================================================================== */
+@keyframes smStaggerIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.sm-stagger-item {
+    animation: smStaggerIn var(--sm-dur-mid) var(--sm-ease) both;
+    animation-delay: calc(var(--sm-i, 0) * 26ms);
+}
+
+/* ==========================================================================
+   8. Toast Slide-In & Theme Crossfade
+   ========================================================================== */
+@keyframes smToastIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+[data-slawn-toast],
+.sm-toast {
+    animation: smToastIn var(--sm-dur-mid) var(--sm-ease-spring) both;
+}
+
+[data-slawn-theme-fade] {
+    transition: background-color var(--sm-dur-mid) var(--sm-ease), color var(--sm-dur-mid) var(--sm-ease), border-color var(--sm-dur-mid) var(--sm-ease), box-shadow var(--sm-dur-mid) var(--sm-ease);
+}
+
+/* ==========================================================================
+   Zero-Motion Respect (Project Flag + User OS Preference + Profile)
+   ========================================================================== */
+[data-motion="none"] *,
+[data-motion="none"] *::before,
+[data-motion="none"] *::after,
+[data-hareket="azalt"] *,
+[data-hareket="azalt"] *::before,
+[data-hareket="azalt"] *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="spring"]):not([data-motion="snappy"]):not([data-motion="silk"]) *,
+    :root:not([data-motion="spring"]):not([data-motion="snappy"]):not([data-motion="silk"]) *::before,
+    :root:not([data-motion="spring"]):not([data-motion="snappy"]):not([data-motion="silk"]) *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+    }
+}
+
+
+/* ==========================================================================
+   9. Primary CTA Micro-Motion (Icon Nudge + Subtle Specular Sheen)
+   ========================================================================== */
+[data-slawn-cta],
+.sm-cta {
+    position: relative;
+    overflow: hidden;
+}
+
+[data-slawn-cta]::after,
+.sm-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.24) 50%, transparent 75%);
+    transform: translateX(-120%);
+    transition: transform 0.55s var(--sm-ease);
+    pointer-events: none;
+}
+
+[data-slawn-cta]:hover::after,
+.sm-cta:hover::after {
+    transform: translateX(120%);
+}
+
+[data-slawn-cta] i,
+.sm-cta i {
+    display: inline-block;
+    transition: transform var(--sm-dur-mid) var(--sm-ease-pop);
+}
+
+[data-slawn-cta]:hover i.fa-arrow-down,
+.sm-cta:hover i.fa-arrow-down {
+    transform: translateY(2.5px);
+}
+
+[data-slawn-cta]:active i.fa-arrow-down,
+.sm-cta:active i.fa-arrow-down {
+    transform: translateY(4px) scale(0.92);
+}
+
+[data-slawn-cta]:hover i.fa-arrow-right,
+.sm-cta:hover i.fa-arrow-right {
+    transform: translateX(2.5px);
+}
+
+
+/* ==========================================================================
+   v1.1.0 Craft Primitives (#10–#14):
+   Icon Confirm Morph, Theme Spin, Progress Shimmer, Completion Flash, Modal Exit
+   ========================================================================== */
+@keyframes smIconPop {
+    0% { opacity: 0; transform: scale(0.45) rotate(-20deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes smIconSpin {
+    0% { opacity: 0; transform: rotate(-95deg) scale(0.55); }
+    100% { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+.sm-icon-spin {
+    display: inline-block;
+    animation: smIconSpin var(--sm-dur-mid) var(--sm-ease-pop) both;
+}
+
+.sm-icon-confirmed {
+    color: var(--success, #1f7a4c) !important;
+    border-color: var(--success, #1f7a4c) !important;
+}
+
+.sm-icon-confirmed i {
+    animation: smIconPop var(--sm-dur-mid) var(--sm-ease-pop) both;
+}
+
+/* Modal Smooth Exit */
+@keyframes smFadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes smModalOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(8px) scale(0.965); }
+}
+
+.sm-closing {
+    animation: smFadeOut var(--sm-dur-fast) var(--sm-ease) forwards !important;
+    pointer-events: none;
+}
+
+.sm-closing > * {
+    animation: smModalOut var(--sm-dur-fast) var(--sm-ease) forwards !important;
+}
+
+/* Card / Item Soft Exit */
+.sm-item-exit {
+    opacity: 0 !important;
+    transform: scale(0.95) !important;
+    transition: opacity 0.16s var(--sm-ease), transform 0.16s var(--sm-ease) !important;
+    pointer-events: none;
+}
+
+/* Active Progress Shimmer & Single Completion Pulse */
+@keyframes smShimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
+}
+
+.sm-progress-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.sm-progress-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: smShimmer 1.5s linear infinite;
+}
+
+@keyframes smCompletePulse {
+    0% { box-shadow: 0 0 0 0 rgba(31, 122, 76, 0.42); border-color: var(--success, #1f7a4c); }
+    70% { box-shadow: 0 0 0 8px rgba(31, 122, 76, 0); border-color: var(--success, #1f7a4c); }
+    100% { box-shadow: 0 0 0 0 rgba(31, 122, 76, 0); }
+}
+
+.sm-complete-flash {
+    animation: smCompletePulse 0.75s var(--sm-ease) both;
+}
