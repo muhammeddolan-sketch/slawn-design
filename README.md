@@ -37,7 +37,7 @@ git clone https://github.com/muhammeddolan-sketch/slawn-design.git ~/.claude/ski
 | **Mod B — Yaratıcı Yeniden Tasarım & Uygulama** | *"Arayüzü yeniden tasarla / daha özgün yap"* | ✅ Dallanan brifing | ✅ Konsept onayından sonra yazar |
 
 - **Öncelik sırası:** `Proje kuralları (AGENTS.md / CLAUDE.md) > Kullanıcı tercihi > Bu skill`.
-- **Varsayılan sade ve sessizdir:** Ses efektleri, yoğun animasyonlar ve özel görseller yalnızca kullanıcı Mod B'de açıkça istediğinde eklenir.
+- **Varsayılan sessiz ama canlıdır:** Ses efektleri yalnızca kullanıcı isterse eklenir; zarif mikro-animasyonlar (`slawn-motion`) ise arayüzün tuzu olarak varsayılan açıktır (`prefers-reduced-motion` tam saygılı).
 - **Hedef Ortamlar:** Web (`localhost` & canlı), Masaüstü (Tauri / WebView2 / Electron — CDP), Mobil / Duyarlı (`375×812`) ve Android Emülatör.
 
 ---

@@ -20,7 +20,7 @@ Canlı bir arayüzü gerçek bir kullanıcı gibi gezerek **kanıtlı hata/UX ra
 ## Öncelik ve Varsayılan Kuralı
 
 1. **Öncelik sırası:** `Proje kuralları (AGENTS.md / CLAUDE.md / proje tasarım kararları) > Kullanıcı tercihi > Bu skill`. Proje animasyonları kapatıyorsa, `data-hareket="azalt"` gibi özel hareket bayrağı kullanıyorsa veya ses efektlerini reddediyorsa proje kuralı her zaman kazanır.
-2. **Varsayılan sade ve sessizdir:** Duyusal katmanlar (özel görseller/sprite'lar, yoğun fiziksel animasyonlar, Web Audio ses efektleri) varsayılan olarak dayatılmaz; yalnızca kullanıcı Mod B'de açıkça istediğinde eklenir.
+2. **Varsayılan kuralı (Sessiz ama Canlı):** **Ses efektleri** varsayılan olarak kapalıdır (yalnızca kullanıcı isterse eklenir). **Zarif mikro-animasyonlar (`slawn-motion`) ise varsayılan olarak AÇIKTIR** — animasyon arayüzün tuzudur; proje kuralı veya `prefers-reduced-motion` açıkça kapatmadıkça her Mod B arayüzünde kayan sekme göstergeleri, düğme/CTA basma ve hover tepkileri, yumuşak modal/panel geçişleri ve kademeli girişler kendiliğinden uygulanır (kullanıcının ayrıca istemesini bekleme).
 3. **Çoklu ajan taşınabilirliği:** Bu protokol Antigravity, Claude Code, Cursor ve Codex'te aynı şekilde çalışır; "tarayıcı aracı", "görsel okuma aracı", "görsel üretim aracı" ve "kullanıcıya soru sorma" adımlarında bulunduğun ortamın kendi yerel araçlarını kullan.
 
 ## Mod Seçimi (İlk Karar)
@@ -53,7 +53,7 @@ Canlı bir arayüzü gerçek bir kullanıcı gibi gezerek **kanıtlı hata/UX ra
 - **Statik 4 soru yasağı:** Tüm soruları tek seferde alakasız şıklarla sorma. 1. cevabı al; 2. sorunun şıklarını **yalnızca o cevaba özel** üret.
 - **Tur 1 — Görsel Dünya & Ruh (1 soru):** Hangi görsel dünya ve karakter hedefleniyor?
 - **Tur 2 — Cevaba Özel Derinleştirme (1–2 soru):** Tur 1 cevabının alt-dünyasına özel şıklar sun (ör. *Frutiger Aero* seçildiyse yalnızca onun alt-dünyaları ve yerleşim seçenekleri; alakasız Brutalist/Monokrom şıklar gösterme).
-- **Tur 3 — Duyusal Katman & Kırmızı Çizgiler (gerekirse 1 soru):** Varsayılan sade/sessizdir; özel görsel/sprite, canlı animasyon veya mikro ses efektlerinden hangilerinin istendiğini ve kırmızı çizgileri netleştir.
+- **Tur 3 — Atmosfer, Ses & Kırmızı Çizgiler (gerekirse 1 soru):** Zarif mikro-animasyonlar varsayılan olarak açıktır; ek olarak özel görsel/sprite veya Web Audio mikro ses efektlerinin istenip istenmediğini ve kırmızı çizgileri netleştir.
 
 ---
 
@@ -99,8 +99,10 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
 - Renk paletleri (açık/koyu tema token'ları), marka/logo ve ikon dili, tipografi ölçeği, boşluk/köşe/ışık sistemi, yerleşim mimarisi, **seçilen temanın içinde hissettiren ortam ayrıntıları** (ışık, doku, arka plan canlılığı, mikro-kopya), `slawn-motion` hareket profili ve kırmızı çizgiler önce burada sabitlenir.
 - Sonraki tüm tasarım ve bileşen değişiklikleri bu `DESIGN.md` dosyasına sadık kalır; tasarım kararı değişirse `DESIGN.md` de aynı işlemde güncellenir.
 
-### 3. Duyusal Üretim ve Uygulama *(Yalnızca Kullanıcı Seçtiyse)*
-- **Özel Görseller & Şeffaf Sprite'lar:** Düz CSS/canvas elipsi yerine ortamındaki görsel üretim aracını (Antigravity'de `image-generator`; başka ajanlarda mevcut görsel aracı, kullanıcı görseli veya özel SVG) kullan:
+### 3. Hareket, Görsel ve Duyusal Uygulama
+- **Fiziksel Mikro-Hareket (`slawn-motion` — Varsayılan Açık):** Proje kuralları yasaklamadığı sürece her Mod B tasarımında **arayüzün tuzu olarak mutlaka uygula**. Kayan seçici hapları (`Galeri ↔ Liste`, sekmeler, dikey menü), yaylı switch'ler, modal/çekmece girişleri, kademeli görünüm (`stagger`) ve **birincil CTA ikon mikro-hareketleri** (`data-slawn-cta` — hover'da zarif ok hareketi + ince ışık geçişi) için el ile kopyala-yazmak yerine hazır [assets/slawn-motion.css](./assets/slawn-motion.css) + [assets/slawn-motion.js](./assets/slawn-motion.js) kütüphanesini projeye kopyalayıp seçilen dünyaya uygun `data-motion` profilini (`spring | snappy | silk`) seç. Ölçülü ol: yüksek frekanslı işleri (arama, yazma) yavaşlatma; `prefers-reduced-motion` ve `data-hareket="azalt"` bayrağına tam saygı göster.
+- **Katmanlı Ses *(İsteğe Bağlı / Opt-in)*:** Yalnızca kullanıcı istediğinde ve proje kuralları izin verdiğinde uygula → [references/ses-ve-hareket-receteleri.md](./references/ses-ve-hareket-receteleri.md).
+- **Özel Görseller & Şeffaf Sprite'lar *(Gerektiğinde)*:** Düz CSS/canvas elipsi yerine ortamındaki görsel üretim aracını (mevcut görsel aracı, kullanıcı görseli veya özel SVG) kullan:
   - **Opak nesneler** (balık, karakter, ikon) → saf beyaz (`#FFFFFF`) zeminli üret, dıştan flood-fill ile kes:
     ```powershell
     python scripts/sprite-cutout.py <girdi.jpg> <cikti.png> --max-size 360 --tol 24
@@ -109,7 +111,6 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
     ```powershell
     python scripts/sprite-cutout.py <beyaz.jpg> <cikti.png> --black-src <siyah.jpg> --max-size 512
     ```
-- **Katmanlı Ses & Fiziksel Hareket (`slawn-motion`):** Yalnızca kullanıcı istediğinde ve proje kuralları izin verdiğinde uygula. Kayan seçici hapları (`Galeri ↔ Liste`, sekmeler, dikey menü), yaylı switch'ler, modal geçişleri ve **birincil CTA ikon mikro-hareketleri** (`data-slawn-cta` — hover'da zarif ok hareketi + ince ışık geçişi) için el ile kopyala-yazmak yerine hazır [assets/slawn-motion.css](./assets/slawn-motion.css) + [assets/slawn-motion.js](./assets/slawn-motion.js) kütüphanesini projeye kopyalayıp uygun `data-motion` profilini (`spring | snappy | silk | none`) seç. Kullanıcının tek tek söylemesini beklemeden tüm seçicilere ve birincil eylem düğmelerine tutarlı mikro-hareket ver → [references/ses-ve-hareket-receteleri.md](./references/ses-ve-hareket-receteleri.md).
 - **Mevcut işlevselliği koru:** Tüm mevcut buton ID'leri, klavye kısayolları, tema geçişi, i18n ve backend akışları çalışır kalsın.
 
 ### 4. Zorunlu Tam Kapsamlı Doğrulama & Öz-Eleştiri Kapısı
@@ -122,7 +123,7 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
    - **Görsel kalite & kart istismarı:** Ucuz vektör/elips, sprite etrafında beyaz kenar kutusu veya gereksiz "kutu içinde kutu" gürültüsü var mı?
    - **Kontrast, kaydırma & sızma:** Tüm metinler net okunuyor mu; modal/cam arkasından yazı sızıyor mu; kaydırırken yapışkan üst çubuk açık zemin üstünde beyaz metne dönüyor mu; hızlı kaydırmada veya `#çapa` ile atlayınca `opacity: 0` kalan scroll-reveal bölümü var mı?
    - **Yerleşim, mikro-geometri & kararlılık:** Sıkışan kart, taşan öğe, kırpılan başlık, toggle switch içinde görünür kalan gizli checkbox, sekme çubuğunda sağda ölü boşluk / dikey kayma, sekme değişiminde zıplayan modal (`dx/dy ≠ 0`), `×` üzerine ışınlanan `Vazgeç` düğmesi veya yapışık düğme grubu var mı? (Çok sekmeli modalların **tüm sekmelerini** tek tek açıp kontrol et.)
-   - **Etkileşim & tema:** Hover/sağ tık/çekmece ve aydınlık/koyu tema geçişleri temiz mi?
+   - **Etkileşim, hareket & tema:** Arayüz dokununca yaşıyor mu? Sekme/filtre geçişleri, düğme/CTA hover-basma tepkisi ve modal girişlerinde ölçülü mikro-hareket (`slawn-motion`) var mı, yoksa tamamen statik ve tatsız mı kalmış? Aydınlık/koyu tema geçişleri temiz mi?
    - **"Gerçek site yanında durur mu?" testi:** Bu ekranı [references/kategori-referanslari.md](./references/kategori-referanslari.md) içindeki referansların (`Linear`, `Teenage Engineering`, `Stripe Press`, `Daylight`, `Rauno` vb.) yanına koysam amatör/kolaj değil, bilinçli ve zamansız zanaat gibi duruyor mu?
 4. Herhangi bir kusur yakalarsan kullanıcıya sunmadan önce **1 tur kendin cilala ve tekrar doğrula**.
 

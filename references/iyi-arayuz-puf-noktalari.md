@@ -82,9 +82,9 @@ Kullanıcılar yapay zekânın refleks olarak ürettiği tek tip, ruhsuz "AI Slo
 
 ---
 
-## 7. Duyusal Zenginlik: Görseller, Yaşayan Animasyonlar ve Ses Tasarımı *(İsteğe Bağlı)*
+## 7. Duyusal Zenginlik: Yaşayan Animasyonlar, Görseller ve Ses Tasarımı
 
-**Varsayılan sade ve sessizdir.** Aşağıdaki üç duyusal katmanı **yalnızca kullanıcı açıkça istediğinde ve proje kuralları (`AGENTS.md` / `CLAUDE.md`) izin verdiğinde** uygula:
+**Ses varsayılan olarak kapalıdır (opt-in); ancak zarif mikro-animasyonlar arayüzün tuzudur ve proje kuralı kapatmadıkça varsayılan olarak AÇIKTIR.** Animasyonsuz bir arayüz ne kadar temiz olursa olsun cansız ve tatsız hissettirir; ölçü ise şudur: abartılı değil, akıcı (`120–260ms`), yüksek frekanslı işleri yavaşlatmayan ve dokununca canlı hissettiren fiziksel geçişler.
 
 1. **Özgün Görsel Varlıklar & Sahne (Opak vs. Yarı Saydam Ayrımı):**
    - Boş durumlar, ana sahne ve hareketli nesneler için düz CSS kutusu veya basit canvas elipsi yerine ortamındaki görsel üretim aracını (veya özel SVG/kullanıcı görselini) kullan.
