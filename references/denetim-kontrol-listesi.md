@@ -106,7 +106,7 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 
 ## 8. Ürün ve Deneyim Sıçratma Fikirleri (UI Craft & Proaktif UX)
 Ayrıntılı ustalık mekanizmaları için [iyi-arayuz-puf-noktalari.md](./iyi-arayuz-puf-noktalari.md) rehberini kullan. Her keşif turunun sonunda şu 7 soruyu özellikle sor:
-1. **Çıkararak sadeleştirme:** Bu ekrandan hangi tekrarlı öğeyi (gereksiz rozet, tamamlanmış öğede duran progress bar, her satırda açık duran 5 ikincil ikon, iç içe kutu) çıkarsak tasarım bir anda nefes alır?
+1. **Saflık ve çıkararak sadeleştirme:** Bu ekrandan hangi göz yoran fazlalığı (gereksiz eyebrow/seri numarası, 3'lü dolgu şeridi, tekrarlı rozet, tamamlanmış öğede duran progress bar, her satırda açık duran 5 ikincil ikon, iç içe kutu) çıkarsak arayüz saf ve sakin bir nefes alır?
 2. **Göz kısma ve renk tasarrufu (%10 kuralı):** Gözünü kıstığında ilk olarak ana eylem ve ana içerik mi öne çıkıyor, yoksa her yer aynı anda mı bağırıyor?
 3. **Koyu tema / cam okunurluğu:** Arka plan görseli veya bulanıklık metin kontrastını bozuyor mu; 1px iç kenarlık ve katman opaklığı ayrımı net mi?
 4. **Tek hamlede ana akış:** Kullanıcının günde 10 kez yaptığı asıl iş (ör. yapıştır-indir, ara, ekle) modal açmadan veya tek klavye kısayoluyla yapılabilir mi?
