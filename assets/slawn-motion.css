@@ -120,15 +120,18 @@
     opacity: 0.4;
 }
 
-/* Masked kinetic headline line-by-line rise — safe padding preserves Turkish descenders & accents (ç, ş, g, p, y, İ, Ğ) */
+/* Masked kinetic headline line-by-line rise — generous padding + post-reveal overflow:visible prevents any descender/cedilla clipping */
 [data-slawn-reveal="hero-text"] {
     overflow: hidden;
     display: inline-block;
     vertical-align: bottom;
-    padding-top: 0.06em;
-    margin-top: -0.06em;
-    padding-bottom: 0.18em;
-    margin-bottom: -0.18em;
+    padding-top: 0.08em;
+    margin-top: -0.08em;
+    padding-bottom: 0.28em;
+    margin-bottom: -0.28em;
+}
+[data-slawn-reveal="hero-text"].sm-settled {
+    overflow: visible !important;
 }
 [data-slawn-reveal="hero-text"] > .sm-line-inner {
     display: inline-block;
@@ -143,8 +146,11 @@
 .sm-revealed {
     opacity: 1 !important;
     transform: none !important;
-    clip-path: inset(0 0 0 0) !important;
     filter: none !important;
+}
+[data-slawn-reveal^="clip"].sm-revealed,
+[data-slawn-curtain].sm-revealed {
+    clip-path: inset(0 0 0 0) !important;
 }
 [data-slawn-reveal="hero-text"].sm-revealed > .sm-line-inner {
     transform: translateY(0);

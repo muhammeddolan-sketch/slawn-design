@@ -132,12 +132,20 @@
      * 2. Skip-safe Scroll Reveal + Image Curtain + Hero-Text Auto-Wrapper.
      * Never leaves elements stuck at opacity: 0 on fast scroll, End key, or #hash jump.
      */
+    function markRevealed(el) {
+        if (el.classList.contains('sm-revealed')) return;
+        el.classList.add('sm-revealed');
+        if (el.getAttribute('data-slawn-reveal') === 'hero-text') {
+            setTimeout(() => el.classList.add('sm-settled'), 900);
+        }
+    }
+
     function revealPassed() {
         const vh = global.innerHeight || 800;
         document.querySelectorAll('[data-slawn-reveal]:not(.sm-revealed), [data-slawn-curtain]:not(.sm-revealed)').forEach((el) => {
             const r = el.getBoundingClientRect();
             if (r.top < vh - 12) {
-                el.classList.add('sm-revealed');
+                markRevealed(el);
                 if (revealObserver) revealObserver.unobserve(el);
             }
         });
@@ -155,7 +163,7 @@
                 el.appendChild(inner);
             }
             if (isMotionReduced()) {
-                el.classList.add('sm-revealed');
+                el.classList.add('sm-revealed', 'sm-settled');
             }
         });
 
@@ -166,7 +174,7 @@
                 revealObserver = new IntersectionObserver((entries) => {
                     for (const entry of entries) {
                         if (entry.isIntersecting || entry.boundingClientRect.top < (global.innerHeight || 800)) {
-                            entry.target.classList.add('sm-revealed');
+                            markRevealed(entry.target);
                             revealObserver.unobserve(entry.target);
                         }
                     }
@@ -176,7 +184,7 @@
                 if (!el.classList.contains('sm-revealed')) revealObserver.observe(el);
             });
         } else {
-            targets.forEach((el) => el.classList.add('sm-revealed'));
+            targets.forEach((el) => el.classList.add('sm-revealed', 'sm-settled'));
         }
 
         requestAnimationFrame(revealPassed);
