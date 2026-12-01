@@ -67,3 +67,21 @@ Mod B'de **tek satır HTML/CSS/JS kodu yazmadan önce** hedef projenin kök dizi
 - **Yasaklar:** Fotoğraf + düz CSS kutu kolajı, kart içinde kart istismarı, neon AI-slop.
 - **Korunacak İşlevsel ID / Kısayollar:** <bozulmaması gereken DOM ID'leri, `Esc`, `/` vb.>
 ```
+
+---
+
+## Küratörlü Yazı Fontu Eşleştirme Rehberi (OFL · Türkçe `latin-ext` Destekli)
+
+Her projeye refleks olarak aynı `Inter` / `Roboto` / `Space Grotesk` ikilisini yapıştırma. Seçilen estetik dünyaya göre aşağıdaki ücretsiz (OFL) ve Türkçe karakter (`ğ, Ğ, ş, Ş, ı, İ, ö, Ö, ü, Ü, ç, Ç`) destekli eşleştirmelerden birini seç:
+
+| Estetik Dünya | Başlık (`--font-display`) | Gövde (`--font-sans`) | Monospace (`--font-mono`) |
+|---|---|---|---|
+| **İsviçre / Donanım / Mimari** | `Bricolage Grotesque` veya `Syne` | `IBM Plex Sans` | `IBM Plex Mono` |
+| **Editoryal / Kültür / Yayın** | `Fraunces` veya `Newsreader` | `Source Sans 3` | `JetBrains Mono` |
+| **Modern Ürün / SaaS / Araç** | `Plus Jakarta Sans` veya `Onest` | `Plus Jakarta Sans` | `JetBrains Mono` |
+| **Cam / Masaüstü / Sistem** | `Manrope` veya `DM Sans` | `Manrope` (veya sistem fontu) | `IBM Plex Mono` |
+| **Doğal / Organik / Sıcak Marka** | `Lora` veya `Bricolage Grotesque` | `Atkinson Hyperlegible Next` | `JetBrains Mono` |
+| **Oyunsu / Topluluk / Yaratıcı** | `Fredoka` veya `Gluten` | `Atkinson Hyperlegible Next` | `Space Mono` |
+| **Yüksek Okunurluk / Belge / Finans** | `IBM Plex Sans` | `Atkinson Hyperlegible Next` | `IBM Plex Mono` |
+
+- **Yükleme kuralı:** Normal web projelerinde Google Fonts (`&display=swap`), sıkı CSP / çevrimdışı masaüstü uygulamalarında ise aynı fontların yerel `.woff2` (`@fontsource/*` veya `vendor/fonts/`) paketlerini kullan. Canlı doğrulamada Türkçe özel karakterlerin (`İ, ı, ğ, ş`) yedek fonta düşmediğini gözle kontrol et.
