@@ -47,10 +47,10 @@ Mod B'de **tek satır HTML/CSS/JS kodu yazmadan önce** hedef projenin kök dizi
 - **Monospace Fontu (`--font-mono`):** <sayılar, meta veriler ve kısayollar için `font-variant-numeric: tabular-nums`>
 - **Ölçek:** `H1: 28–38px`, `H2: 20–24px`, `Gövde: 14px (1.5)`, `Meta: 11–12px`
 
-## 4. Boşluk, Köşe, Işık, Gölge ve Scrollbar
+## 4. Boşluk, Köşe, Işık, Zanaat Cilası ve Scrollbar
 - **Ritim:** `4 / 8 / 12 / 16 / 24px`
 - **Köşe Yarıçapları:** `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-pill`
-- **Işık Kaynağı:** Tek baskın üst ışık (saat 12); `1px` üst parlama kenarı + yüksekliğe orantılı gölge
+- **Işık & Zanaat Cilası (Hamlık Karşıtı):** Tek baskın üst ışık (saat 12); `1px` üst parlama kenarı (`inset 0 1px 0`), 2–3 katmanlı yumuşak gölge, `%3–5` ince malzeme dokusu/greni ve temaya özgü 1–2 sessiz görsel imza (kalabalık eklemeden özen hissi).
 - **Scrollbar & `color-scheme`:** Her temada `color-scheme: light | dark` ve temaya uyumlu ince (`8px`, şeffaf kanallı) `--scroll-thumb` tanımlanır; koyu/cam yüzeyde standart beyaz sistem scrollbar'ı bırakılmaz.
 
 ## 5. Yerleşim Mimarisi ve Kararlılık Kuralları

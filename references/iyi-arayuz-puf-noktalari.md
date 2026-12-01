@@ -115,6 +115,15 @@ Kullanıcı belirli bir tema veya görsel dünya seçtiğinde, bunu yalnızca `-
   - **Örnek (Frutiger Aero İndirici):** Alt alta 50 kart yerine ekranın merkezinde **yaşayan bir cam balık kavanozu**; yapıştırılan linkler suya yem olarak düşer, balıklar yüzüp yer, bitenler akvaryumun altında minimal cam inciler/haplar olarak durur; ayrıntı isteyen sağ tık menüsüyle veya açılır arşiv çekmecesiyle detaylara iner.
   - **Kural:** Yaratıcılık işlevi öldürmemelidir — tam arşiv, arama ve güç-kullanıcısı kısayolları tek tıkla (çekmece / sağ tık / klavye) her zaman erişilebilir kalır; ancak **ana sahne** unutulmaz, yaşayan ve temaya özgü olur.
 
+## 9. Bilinçli Süsleme & Zanaat Cilası (Hamlık vs. Kalabalık Dengesi)
+
+"Sade ve saf" arayüz demek **ham, çıplak, wireframe gibi bırakılmış düz kutular** demek değildir. Hiçbir dokusu, ışık kenarı veya özenli ayrıntısı olmayan ham ekranlar kullanıcıya ucuz ve yarım kalmış hissettirir. Hedef **kalabalık eklemek değil, var olan yüzeylere ince zanaat cilası işlemektir**:
+
+- **Malzeme Dokusu (Micro-Texture):** Düz hex zeminlerin "boya kovası" gibi ölü durmaması için temaya uygun çok hafif (`%3–5` opaklıkta) ince kâğıt/film greni, fırçalanmış yüzey geçişi veya yumuşak ton derinliği ekle.
+- **Işık Kenarı & Katmanlı Gölge:** Tek katmanlı sert siyah gölge yerine 2–3 katmanlı yumuşak ortam + temas gölgesi ve yükseltilmiş yüzeylerde `1px` ince üst ışık çizgisi (`inset 0 1px 0 rgba(255,255,255,0.08–0.28)`) kullan.
+- **Temaya Özgü Sessiz İmza Ayrıntıları:** Ürünün dünyasına ait 1–2 zarif görsel imza (ör. radyo uygulamasında pikap kolu + vinil olukları, çay atölyesinde yumuşak pencere ışığı, editoryal sayfada ince mimari ayırıcılar, aktif sekmede küçük vurgu noktası) arayüzü anında akılda kalıcı ve "özenilmiş" kılar.
+- **Altın Ölçü (2–3 İmza Kuralı):** Süsleme asla yeni metin bloğu, sahte metrik kutusu veya ekstra buton eklemek değildir; var olan boşluğu ve bileşeni parlatan **en fazla 2–3 sessiz zanaat dokunuşu** kullan — hamlığı öldür, ama kalabalık yaratma.
+
 ---
 
 ## İyileştirme Fikri Kalite Filtresi
