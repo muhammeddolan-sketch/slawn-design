@@ -24,8 +24,10 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
      - `data-slawn-curtain`: Fotoğraf/vitrin görseli perde açılışı + `scale(1.1 → 1)` sakin oturma.
      - `data-slawn-parallax="0.12"`: GPU tabanlı ince kaydırma derinliği (mobilde ve azaltılmış harekette otomatik kapalı).
      - `data-slawn-tilt="4"`: İşaretçiyi takip eden ince `±4°` 3B kart eğimi.
-  3. **Etkileşimli Kontroller & 4 Farklı CTA Dili (Tekdüzelik Yasağı!):**
+  3. **Etkileşimli Kontroller, Hayalet Buton & İkon Animasyonları (Tekdüzelik Yasağı!):**
      - `data-slawn-cta="sheen | fill | underline | arrow"`: Her düğmeye aynı beyaz ışık geçişini basma! Parlak cam butonlarda `sheen`, mimari/düz butonlarda soldan dolan `fill`, editoryal linklerde `underline`, ikonlu aksiyonlarda ok değişimi (`arrow` + `<span class="sm-arrow">→</span>`) kullan.
+     - `data-slawn-btn="ghost"` (`.sm-btn-ghost`): **Arka plansız, hover'da kararan hayalet buton** — dururken şeffaf kalıp görsel kalabalığı sıfırlar, fare üstüne gelince yumuşakça kararır (`--sm-ghost-hover`). İkincil eylemler ve ikon butonları için idealdir.
+     - `data-slawn-icon="nudge | spin | bell | bounce | close | heart"`: **Yazı yerine animasyonlu ikon butonları** — sıfırla (`spin`), kapat (`close` 90°), bildirim/takvim (`bell`), favori (`heart`), oynat/indir (`bounce`), ileri (`nudge`) gibi evrensel eylemlerde uzun yazı yerine net SVG ikon + `aria-label` + mikro-animasyon kullan.
      - `data-slawn-magnetic="6"`: Ana hero butonlarında işaretçiye hafif manyetik çekim.
      - `data-slawn-spotlight`: Koyu/cam kartlarda fareyi izleyen ince ışıltı (`--sm-mx`, `--sm-my`).
      - `data-slawn-indicator=".item"`, `data-slawn-switch`, `data-slawn-check`, `data-slawn-press`, `data-slawn-lift`.

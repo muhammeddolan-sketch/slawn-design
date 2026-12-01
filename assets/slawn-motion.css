@@ -379,6 +379,78 @@
     display: inline-block;
     transition: transform var(--sm-dur-mid) var(--sm-ease-pop);
 }
+
+/* Variant E: Ghost Hover-Darken Button (Transparent at rest, smoothly darkens on hover) */
+[data-slawn-btn="ghost"],
+.sm-btn-ghost {
+    background: transparent;
+    border: 1px solid transparent;
+    color: inherit;
+    transition:
+        background-color var(--sm-dur-fast) var(--sm-ease),
+        color var(--sm-dur-fast) var(--sm-ease),
+        transform var(--sm-dur-fast) var(--sm-ease-pop);
+}
+[data-slawn-btn="ghost"]:hover,
+[data-slawn-btn="ghost"]:focus-visible,
+.sm-btn-ghost:hover,
+.sm-btn-ghost:focus-visible {
+    background: var(--sm-ghost-hover, rgba(20, 24, 20, 0.08));
+}
+[data-slawn-btn="ghost"]:active,
+.sm-btn-ghost:active {
+    background: var(--sm-ghost-active, rgba(20, 24, 20, 0.14));
+    transform: scale(var(--sm-press-scale));
+}
+[data-theme="dark"] [data-slawn-btn="ghost"]:hover,
+[data-theme="dark"] .sm-btn-ghost:hover,
+[data-tema="gece"] [data-slawn-btn="ghost"]:hover,
+[data-tema="gece"] .sm-btn-ghost:hover {
+    background: var(--sm-ghost-hover-dark, rgba(255, 255, 255, 0.1));
+}
+
+/* Animated Icon-Only & Icon-First Controls (nudge | spin | bell | bounce | close | heart) */
+[data-slawn-icon] svg,
+[data-slawn-icon] i {
+    display: block;
+    transition: transform var(--sm-dur-mid) var(--sm-ease-pop);
+    transform-origin: center;
+}
+[data-slawn-icon="nudge"]:hover svg,
+[data-slawn-icon="nudge"]:hover i { transform: translateX(3px); }
+
+[data-slawn-icon="spin"]:hover svg,
+[data-slawn-icon="spin"]:hover i { transform: rotate(180deg); }
+
+[data-slawn-icon="close"]:hover svg,
+[data-slawn-icon="close"]:hover i { transform: rotate(90deg); }
+
+[data-slawn-icon="bounce"]:hover svg,
+[data-slawn-icon="bounce"]:hover i { transform: translateY(-2px) scale(1.06); }
+
+[data-slawn-icon="heart"]:hover svg,
+[data-slawn-icon="heart"]:hover i { transform: scale(1.16); }
+[data-slawn-icon="heart"][aria-pressed="true"] svg {
+    fill: currentColor;
+    animation: smHeartPop 340ms var(--sm-ease-pop) both;
+}
+@keyframes smHeartPop {
+    0% { transform: scale(0.8); }
+    55% { transform: scale(1.24); }
+    100% { transform: scale(1); }
+}
+
+@keyframes smBellSwing {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-12deg); }
+    55% { transform: rotate(10deg); }
+    80% { transform: rotate(-5deg); }
+}
+[data-slawn-icon="bell"]:hover svg,
+[data-slawn-icon="bell"]:hover i {
+    transform-origin: 50% 15%;
+    animation: smBellSwing 420ms var(--sm-ease) both;
+}
 [data-slawn-cta="arrow"]:hover .sm-arrow {
     animation: smArrowSwap var(--sm-dur-glide) var(--sm-ease-curtain) both;
 }
