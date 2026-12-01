@@ -49,7 +49,7 @@ git clone https://github.com/muhammeddolan-sketch/slawn-design.git ~/.claude/ski
 3. **AI Slop, Kolaj & Surface Reskin Yasağı:** Klişe mor/cyan neon glow, gereksiz kart içinde kart istismarı, fotoğraf üstüne düz 2B kutu kolajı ve sadece renk değiştirip "yeni tasarım" deme refleksini engeller.
 4. **Tema Atmosferi & Görsel Tutarlılık:** Seçilen temayı yalnızca renk değişkeniyle bırakmaz; okunurluğu ve hızı bozmadan ortam ışığı, doku ve dünyaya özgü mikro-kopya kurgular; ön plan öğelerinin sahne sınırlarında kesilmesini ve perspektif uyumsuzluğunu denetler.
 5. **Otomatik DOM & Erişilebilirlik Tarayıcısı (`scripts/dom-audit.js`):** Yatay taşma, kırık görsel, etiketsiz düğme, `<44px` mobil hedefler, sızan checkbox'lar, `opacity: 0` kalan scroll-reveal bölümleri, yapışkan header kontrast riski, dekoratif katman çakışmaları ve klavyesiz tıklanabilir öğeleri saniyeler içinde tarar.
-6. **Sıfır Bağımlılıklı Hareket Kütüphanesi (`assets/slawn-motion.*`):** `spring`, `snappy`, `silk` ve `none` profilleriyle kayan sekme göstergeleri, yaylı switch'ler, modal geçişleri ve CTA mikro-hareketleri (`prefers-reduced-motion` tam destekli).
+6. **Sıfır Bağımlılıklı Hareket Kütüphanesi (`assets/slawn-motion.*` v2.0):** `spring`, `snappy`, `silk`, `editorial` ve `none` profilleri + **6 hareket ailesinde 24+ primitif** (atlama-güvenli `clip-up`/`blur`/`line`/`hero-text` scroll-reveal, `curtain` görsel açılışı, 4 farklı CTA stili, `countTo` canlı sayaç, `magnetic`/`spotlight`/`tilt`, kayan sekme göstergesi, 4 varyantlı `stagger`, `prefers-reduced-motion` tam destekli).
 7. **Zorunlu Gözle Doğrulama & Sıfır Kontrolsüz Yüzey Kapısı:** Her modalı, sekmeyi, temayı ve `375×812` mobil görünümü canlı açıp ekran görüntüsünü gözle doğrulamadan "bitti" demez.
 
 ---

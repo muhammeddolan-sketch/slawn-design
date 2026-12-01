@@ -1,23 +1,27 @@
 /*!
- * Slawn Motion v1.0.0 — Zero-Dependency UI Craft Animation Controller
- * Auto-wires [data-slawn-indicator], provides SlawnMotion.indicator / .stagger / .setProfile
+ * Slawn Motion v2.0.0 — Zero-Dependency UI Craft Animation Controller
+ * Auto-wires: [data-slawn-indicator], [data-slawn-reveal], [data-slawn-curtain],
+ * [data-slawn-magnetic], [data-slawn-spotlight], [data-slawn-tilt],
+ * [data-slawn-parallax], [data-slawn-scroll-progress], [data-slawn-count].
  */
 (function (global) {
     'use strict';
 
     const instances = new WeakMap();
+    const wired = new WeakSet();
+    let revealObserver = null;
+    let scrollWired = false;
 
     function isMotionReduced() {
         const profile = document.documentElement.getAttribute('data-motion');
         if (profile === 'none') return true;
         if (document.documentElement.getAttribute('data-hareket') === 'azalt') return true;
-        if (profile === 'spring' || profile === 'snappy' || profile === 'silk') return false;
+        if (profile === 'spring' || profile === 'snappy' || profile === 'silk' || profile === 'editorial') return false;
         return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
 
     /**
-     * Attach a 2D spring sliding indicator to any segmented control, tab bar, vertical nav, or wrapping chip list.
-     * Uses offsetLeft/offsetTop inside the container padding-box for 0px border-drift alignment.
+     * 1. Attach a 2D spring sliding indicator to any segmented control, tab bar, vertical nav, or chip list.
      */
     function attachIndicator(hostOrSelector, itemSelector, options) {
         const host = typeof hostOrSelector === 'string'
@@ -37,9 +41,7 @@
         let pill = host.querySelector(':scope > .sm-indicator');
         if (!pill) {
             pill = document.createElement('span');
-            pill.className = opts.indicatorClass
-                ? `sm-indicator ${opts.indicatorClass}`
-                : 'sm-indicator';
+            pill.className = opts.indicatorClass ? `sm-indicator ${opts.indicatorClass}` : 'sm-indicator';
             pill.setAttribute('aria-hidden', 'true');
             host.prepend(pill);
         }
@@ -48,16 +50,12 @@
         let lastKey = '';
 
         function sync(instant) {
-            if (!pill.isConnected) {
-                host.prepend(pill);
-            }
-            const selector = `${itemSelector}.${opts.activeClass}`;
-            const active = host.querySelector(selector);
+            if (!pill.isConnected) host.prepend(pill);
+            const active = host.querySelector(`${itemSelector}.${opts.activeClass}`);
             if (!active || active.offsetWidth === 0 || active.offsetHeight === 0) {
                 pill.style.opacity = '0';
                 return;
             }
-
             const left = active.offsetLeft;
             const top = active.offsetTop;
             const width = active.offsetWidth;
@@ -80,22 +78,14 @@
 
             if (key === lastKey) return;
             lastKey = key;
-
             pill.style.opacity = '1';
             pill.style.width = `${width}px`;
             pill.style.height = `${height}px`;
             pill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
         }
 
-        const mutObs = new MutationObserver(() => {
-            requestAnimationFrame(() => sync(false));
-        });
-        mutObs.observe(host, {
-            attributes: true,
-            childList: true,
-            subtree: true,
-            attributeFilter: ['class']
-        });
+        const mutObs = new MutationObserver(() => requestAnimationFrame(() => sync(false)));
+        mutObs.observe(host, { attributes: true, childList: true, subtree: true, attributeFilter: ['class'] });
 
         host.addEventListener('click', () => {
             requestAnimationFrame(() => sync(false));
@@ -139,20 +129,214 @@
     }
 
     /**
-     * Stagger-reveal up to the first `max` visible items inside a container.
+     * 2. Skip-safe Scroll Reveal + Image Curtain + Hero-Text Auto-Wrapper.
+     * Never leaves elements stuck at opacity: 0 on fast scroll, End key, or #hash jump.
      */
-    function stagger(containerOrSelector, itemSelector, max) {
+    function revealPassed() {
+        const vh = global.innerHeight || 800;
+        document.querySelectorAll('[data-slawn-reveal]:not(.sm-revealed), [data-slawn-curtain]:not(.sm-revealed)').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top < vh - 12) {
+                el.classList.add('sm-revealed');
+                if (revealObserver) revealObserver.unobserve(el);
+            }
+        });
+    }
+
+    function initReveals() {
+        const targets = document.querySelectorAll('[data-slawn-reveal], [data-slawn-curtain]');
+        if (!targets.length) return;
+
+        targets.forEach((el) => {
+            if (el.getAttribute('data-slawn-reveal') === 'hero-text' && !el.querySelector('.sm-line-inner')) {
+                const inner = document.createElement('span');
+                inner.className = 'sm-line-inner';
+                while (el.firstChild) inner.appendChild(el.firstChild);
+                el.appendChild(inner);
+            }
+            if (isMotionReduced()) {
+                el.classList.add('sm-revealed');
+            }
+        });
+
+        if (isMotionReduced()) return;
+
+        if (typeof IntersectionObserver !== 'undefined') {
+            if (!revealObserver) {
+                revealObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting || entry.boundingClientRect.top < (global.innerHeight || 800)) {
+                            entry.target.classList.add('sm-revealed');
+                            revealObserver.unobserve(entry.target);
+                        }
+                    }
+                }, { threshold: 0.01, rootMargin: '0px 0px -16px 0px' });
+            }
+            targets.forEach((el) => {
+                if (!el.classList.contains('sm-revealed')) revealObserver.observe(el);
+            });
+        } else {
+            targets.forEach((el) => el.classList.add('sm-revealed'));
+        }
+
+        requestAnimationFrame(revealPassed);
+    }
+
+    /**
+     * 3. Pointer-driven Micro-Interactions: Magnetic, Spotlight & Subtle 3D Tilt.
+     */
+    function initPointerEffects() {
+        const isCoarse = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
+        if (isCoarse || isMotionReduced()) return;
+
+        document.querySelectorAll('[data-slawn-magnetic]').forEach((el) => {
+            if (wired.has(el)) return;
+            wired.add(el);
+            const strength = Number(el.getAttribute('data-slawn-magnetic')) || 6;
+            el.addEventListener('pointermove', (e) => {
+                const r = el.getBoundingClientRect();
+                const dx = ((e.clientX - r.left) / r.width - 0.5) * 2 * strength;
+                const dy = ((e.clientY - r.top) / r.height - 0.5) * 2 * strength;
+                el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            });
+            el.addEventListener('pointerleave', () => {
+                el.style.transform = '';
+            });
+        });
+
+        document.querySelectorAll('[data-slawn-spotlight]').forEach((el) => {
+            if (wired.has(el)) return;
+            wired.add(el);
+            el.addEventListener('pointermove', (e) => {
+                const r = el.getBoundingClientRect();
+                el.style.setProperty('--sm-mx', `${(e.clientX - r.left).toFixed(0)}px`);
+                el.style.setProperty('--sm-my', `${(e.clientY - r.top).toFixed(0)}px`);
+            });
+        });
+
+        document.querySelectorAll('[data-slawn-tilt]').forEach((el) => {
+            if (wired.has(el)) return;
+            wired.add(el);
+            const maxDeg = Number(el.getAttribute('data-slawn-tilt')) || 4;
+            el.addEventListener('pointermove', (e) => {
+                const r = el.getBoundingClientRect();
+                const rx = ((e.clientY - r.top) / r.height - 0.5) * -2 * maxDeg;
+                const ry = ((e.clientX - r.left) / r.width - 0.5) * 2 * maxDeg;
+                el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+            });
+            el.addEventListener('pointerleave', () => {
+                el.style.transform = '';
+            });
+        });
+    }
+
+    /**
+     * 4. Scroll Progress Bar & Subtle GPU Parallax (single rAF scroll loop).
+     */
+    function initScrollLoop() {
+        if (scrollWired) return;
+        scrollWired = true;
+        let rafId = 0;
+
+        function onFrame() {
+            rafId = 0;
+            revealPassed();
+
+            const doc = document.documentElement;
+            const maxScroll = Math.max(1, doc.scrollHeight - global.innerHeight);
+            const progress = Math.min(1, Math.max(0, global.scrollY / maxScroll));
+            document.querySelectorAll('[data-slawn-scroll-progress]').forEach((bar) => {
+                bar.style.setProperty('--sm-scroll', progress.toFixed(4));
+            });
+
+            if (isMotionReduced() || global.innerWidth < 720) return;
+            const vh = global.innerHeight || 800;
+            document.querySelectorAll('[data-slawn-parallax]').forEach((el) => {
+                const speed = Number(el.getAttribute('data-slawn-parallax')) || 0.12;
+                const r = el.getBoundingClientRect();
+                if (r.bottom < -120 || r.top > vh + 120) return;
+                const offset = (r.top + r.height / 2 - vh / 2) * speed;
+                el.style.setProperty('--sm-py', `${offset.toFixed(1)}px`);
+            });
+        }
+
+        function schedule() {
+            if (!rafId) rafId = requestAnimationFrame(onFrame);
+        }
+
+        global.addEventListener('scroll', schedule, { passive: true });
+        global.addEventListener('hashchange', () => setTimeout(revealPassed, 50));
+        schedule();
+    }
+
+    /**
+     * 5. Smooth Numeric Counter / Odometer Tick for prices, KPIs, and totals.
+     */
+    function countTo(elOrSelector, targetValue, options) {
+        const el = typeof elOrSelector === 'string' ? document.querySelector(elOrSelector) : elOrSelector;
+        if (!el) return;
+        const opts = Object.assign({
+            duration: 380,
+            prefix: el.getAttribute('data-slawn-prefix') || '',
+            suffix: el.getAttribute('data-slawn-suffix') || '',
+            locale: document.documentElement.lang || 'tr-TR',
+            decimals: 0
+        }, options || {});
+
+        const to = Number(targetValue);
+        if (!Number.isFinite(to)) return;
+
+        const fmt = (n) => `${opts.prefix}${n.toLocaleString(opts.locale, {
+            minimumFractionDigits: opts.decimals,
+            maximumFractionDigits: opts.decimals
+        })}${opts.suffix}`;
+
+        const from = Number(el.dataset.smNum);
+        el.dataset.smNum = String(to);
+
+        if (isMotionReduced() || !Number.isFinite(from) || from === to) {
+            el.textContent = fmt(to);
+            return;
+        }
+
+        if (el._smCountRaf) cancelAnimationFrame(el._smCountRaf);
+        const start = performance.now();
+        function step(now) {
+            const t = Math.min(1, (now - start) / opts.duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = fmt(from + (to - from) * eased);
+            if (t < 1) {
+                el._smCountRaf = requestAnimationFrame(step);
+            } else {
+                el.textContent = fmt(to);
+                el._smCountRaf = 0;
+            }
+        }
+        el._smCountRaf = requestAnimationFrame(step);
+    }
+
+    /**
+     * 6. Stagger-reveal up to the first `max` visible items with 4 variants: up | blur | scale | clip.
+     */
+    function stagger(containerOrSelector, itemSelector, maxOrOpts) {
         const container = typeof containerOrSelector === 'string'
             ? document.querySelector(containerOrSelector)
             : containerOrSelector;
         if (!container || isMotionReduced()) return;
-        const limit = typeof max === 'number' ? max : 12;
+
+        const opts = typeof maxOrOpts === 'number'
+            ? { max: maxOrOpts, variant: 'up' }
+            : Object.assign({ max: 12, variant: 'up' }, maxOrOpts || {});
+
+        const variantCls = opts.variant && opts.variant !== 'up' ? `sm-stagger-${opts.variant}` : '';
         const items = container.querySelectorAll(itemSelector);
-        for (let i = 0; i < items.length && i < limit; i++) {
-            items[i].style.setProperty('--sm-i', String(i));
-            items[i].classList.remove('sm-stagger-item');
-            void items[i].offsetWidth;
-            items[i].classList.add('sm-stagger-item');
+        for (let i = 0; i < items.length && i < opts.max; i++) {
+            const item = items[i];
+            item.style.setProperty('--sm-i', String(i));
+            item.classList.remove('sm-stagger-item', 'sm-stagger-blur', 'sm-stagger-scale', 'sm-stagger-clip');
+            void item.offsetWidth;
+            if (variantCls) item.classList.add(variantCls);
+            item.classList.add('sm-stagger-item');
         }
     }
 
@@ -160,30 +344,20 @@
         document.documentElement.setAttribute('data-motion', profile || 'spring');
     }
 
-    /**
-     * Temporarily morph a button's icon into a spring-popped green checkmark.
-     */
     function confirmIcon(button, durationMs) {
         if (!button) return;
         const icon = button.querySelector('i');
         if (!icon) return;
-        if (!button.dataset.smOrigIcon) {
-            button.dataset.smOrigIcon = icon.className;
-        }
+        if (!button.dataset.smOrigIcon) button.dataset.smOrigIcon = icon.className;
         clearTimeout(button._smConfirmTimer);
         icon.className = 'fas fa-check';
         button.classList.add('sm-icon-confirmed');
         button._smConfirmTimer = setTimeout(() => {
-            if (button.dataset.smOrigIcon) {
-                icon.className = button.dataset.smOrigIcon;
-            }
+            if (button.dataset.smOrigIcon) icon.className = button.dataset.smOrigIcon;
             button.classList.remove('sm-icon-confirmed');
         }, typeof durationMs === 'number' ? durationMs : 1200);
     }
 
-    /**
-     * Play a spring spin-in animation on an icon (e.g. Sun <-> Moon theme toggle).
-     */
     function spinIcon(iconEl) {
         if (!iconEl || isMotionReduced()) return;
         iconEl.classList.remove('sm-icon-spin');
@@ -191,9 +365,6 @@
         iconEl.classList.add('sm-icon-spin');
     }
 
-    /**
-     * Smoothly close a modal with fade + scale-out before hiding.
-     */
     function closeModal(modalEl) {
         if (!modalEl) return;
         if (isMotionReduced()) {
@@ -209,9 +380,6 @@
         }, 145);
     }
 
-    /**
-     * Auto-initialize declarative [data-slawn-indicator] hosts in the DOM.
-     */
     function initDeclarative() {
         document.querySelectorAll('[data-slawn-indicator]').forEach((el) => {
             const itemSel = el.getAttribute('data-slawn-indicator') || 'button';
@@ -219,6 +387,9 @@
             const modalSel = el.getAttribute('data-slawn-modal-sync') || null;
             attachIndicator(el, itemSel, { indicatorClass: cls, modalSelector: modalSel });
         });
+        initReveals();
+        initPointerEffects();
+        initScrollLoop();
     }
 
     if (document.readyState === 'loading') {
@@ -228,9 +399,11 @@
     }
 
     global.SlawnMotion = {
-        version: '1.1.0',
+        version: '2.0.0',
         indicator: attachIndicator,
         stagger: stagger,
+        countTo: countTo,
+        revealPassed: revealPassed,
         setProfile: setProfile,
         confirmIcon: confirmIcon,
         spinIcon: spinIcon,

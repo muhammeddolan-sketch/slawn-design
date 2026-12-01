@@ -2,32 +2,50 @@
 
 Tek osilatörlü düz "bip" sesleri ve lineer CSS geçişleri arayüzü yapay/ucuz hissettirir. Aşağıda önce **doğrudan projeye kopyalanabilir sıfır bağımlılıklı `slawn-motion` kütüphanesi**, ardından 4 estetik dünya için **katmanlı akustik Web Audio reçeteleri** yer alır.
 
-## 0. Hazır Kütüphane: `assets/slawn-motion.css` + `assets/slawn-motion.js`
+## 0. Hazır Kütüphane: `assets/slawn-motion.css` + `assets/slawn-motion.js` (v2.0.0)
 
-Kayan seçici hapları, yaylı switch'leri veya modal açılışlarını her projede sıfırdan el ile yazıp `top`/`translate3d` çakışması üretme; doğrudan `assets/slawn-motion.css` ve `assets/slawn-motion.js` dosyalarını hedef projenin `public/` (veya `vendor/`) klasörüne kopyala:
+Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı beyaz ışık geçişini tekrarlayıp **tekdüze/robotik** animasyonlar üretme. Doğrudan `assets/slawn-motion.css` + `assets/slawn-motion.js` dosyalarını hedef projeye kopyala ve sayfanın karakterine göre **6 farklı hareket ailesinden 3–4 tamamlayıcı primitif** eşleştir:
 
-- **4 Hareket Profili (`<html data-motion="...">`):**
-  - `spring` *(varsayılan — Glassmorphism / visionOS / Pop)*: yaylı oturma (`cubic-bezier(0.32, 1.28, 0.52, 1)`).
-  - `snappy` *(Linear / Braun / Teenage Engineering)*: keskin mekanik tepki (`cubic-bezier(0.2, 0, 0, 1)`).
-  - `silk` *(Stripe Press / Daylight / Editoryal)*: dingin yavaşlama (`cubic-bezier(0.22, 1, 0.36, 1)`).
-  - `none` *(+ `[data-hareket="azalt"]` ve `prefers-reduced-motion: reduce`)*: tüm hareketleri otomatik sıfırlar.
-- **8 Çekirdek Primitif:**
-  1. **2B Kayan Seçici (`data-slawn-indicator=".item"` veya `SlawnMotion.indicator(host, '.item', opts)`):** `Galeri ↔ Liste`, dikey menü, ayar sekmeleri ve satır saran platform haplarında `offsetLeft/offsetTop` ile `0px` sapmasız kayar; `ResizeObserver` ve DOM yeniden çiziminde otomatik yeniden bağlanır.
-  2. **Yaylı Toggle Switch (`data-slawn-switch` + `.sm-switch-track`):** Basılı tutarken esneyen iOS/macOS press-stretch fiziği.
-  3. **Yaylı Checkbox (`data-slawn-check`):** Esnek onay işareti.
-  4. **Modal / Drawer / Popover (`data-slawn-modal`, `data-slawn-drawer`, `data-slawn-popover`):** Yumuşak arka plan solması + `scale(0.965) → 1` girişi.
-  5. **Sekme Paneli (`data-slawn-panel`):** Sekme değişiminde `opacity + translateY(5px)` süzülmesi.
-  6. **Dokunsal Basma & Yükselme (`data-slawn-press`, `data-slawn-lift`):** `:active scale` ve hover yükselmesi.
-  7. **Sıralı Liste Girişi (`SlawnMotion.stagger(container, '.card', 12)`):** İlk 12 öğede hızlı `26ms` kademeli giriş.
-  8. **Toast & Tema Geçişi (`data-slawn-toast`, `data-slawn-theme-fade`):** Bildirim kayması ve yumuşak tema crossfade'i.
-  9. **Birincil CTA Mikro-Hareketi (`data-slawn-cta`):** Hover'da ok dürtmesi + yumuşak ışık geçişi (*sheen*).
-  10. **İkon Onay Dönüşümü (`SlawnMotion.confirmIcon(btn)`):** Kopyala/Kaydet sonrası `1.2s` yaylı yeşil `✓` dönüşümü.
-  11. **Tema İkon Dönüşü (`SlawnMotion.spinIcon(icon)`):** Güneş ↔ Ay geçişinde yaylı dönüş.
-  12. **Yumuşak Modal Kapanışı (`SlawnMotion.closeModal(modal)`):** `145ms` çıkış solması + `scale(0.965)`.
-  13. **İlerleme Akışı & Bitiş Parıltısı (`.sm-progress-shimmer`, `.sm-complete-flash`):** Aktif ilerleme çubuğu parıltısı ve tamamlanmada tek seferlik başarı vurgusu.
+- **5 Hareket Kişiliği (`<html data-motion="...">`):**
+  - `spring` *(Glassmorphism / visionOS / Pop)*: canlı yaylı oturma.
+  - `snappy` *(Linear / Braun / Teenage Engineering)*: keskin mekanik tepki + pürüzsüz açılış ritmi (tüm eğriler tek tip değil, ritim kontrastlı).
+  - `silk` *(Stripe Press / Lüks / Galeri)*: yumuşak, taşmasız dingin yavaşlama.
+  - `editorial` *(Dergi / Mimari / Portföy)*: perde açılışı (`curtain-wipe`) ve maskeli tipografi temposu.
+  - `none` *(+ `[data-hareket="azalt"]` ve `prefers-reduced-motion: reduce`)*: tüm hareketleri otomatik sıfırlar ve gizli öğeleri anında görünür yapar.
+
+- **6 Hareket Ailesi (24+ Primitif):**
+  1. **Kaydırma & Sahne Koreografisi (`data-slawn-reveal="<tip>"` — atlama-güvenli `IntersectionObserver` + `revealPassed()`):**
+     - `hero-text`: Maskeli satır-satır başlık yükselişi (`overflow: hidden` altından).
+     - `clip-up` / `clip-left`: Editoryal perde açılışı (`clip-path: inset(...)`).
+     - `blur`: Bulanıklıktan netliğe odaklanma (`blur(10px) → 0`).
+     - `line`: `1px` mimari ayırıcı çizgilerin soldan sağa çizilmesi (`scaleX(0→1)`).
+     - `scale` / `up`: Yaklaşarak oturma ve yumuşak yükseliş.
+  2. **Görsel & Medya Hareketi:**
+     - `data-slawn-curtain`: Fotoğraf/vitrin görseli perde açılışı + `scale(1.1 → 1)` sakin oturma.
+     - `data-slawn-parallax="0.12"`: GPU tabanlı ince kaydırma derinliği (mobilde ve azaltılmış harekette otomatik kapalı).
+     - `data-slawn-tilt="4"`: İşaretçiyi takip eden ince `±4°` 3B kart eğimi.
+  3. **Etkileşimli Kontroller & 4 Farklı CTA Dili (Tekdüzelik Yasağı!):**
+     - `data-slawn-cta="sheen | fill | underline | arrow"`: Her düğmeye aynı beyaz ışık geçişini basma! Parlak cam butonlarda `sheen`, mimari/düz butonlarda soldan dolan `fill`, editoryal linklerde `underline`, ikonlu aksiyonlarda ok değişimi (`arrow` + `<span class="sm-arrow">→</span>`) kullan.
+     - `data-slawn-magnetic="6"`: Ana hero butonlarında işaretçiye hafif manyetik çekim.
+     - `data-slawn-spotlight`: Koyu/cam kartlarda fareyi izleyen ince ışıltı (`--sm-mx`, `--sm-my`).
+     - `data-slawn-indicator=".item"`, `data-slawn-switch`, `data-slawn-check`, `data-slawn-press`, `data-slawn-lift`.
+  4. **Veri, Sayaç & Okuma İlerlemesi:**
+     - `SlawnMotion.countTo(el, deger, { prefix: '₺', suffix: ' / hafta' })`: Fiyat, sepet tutarı veya metrik değiştiğinde sayıların akıcı biçimde yuvarlanarak güncellenmesi.
+     - `data-slawn-scroll-progress`: Üst kenarda `2px` kaydırma/okuma ilerleme çizgisi.
+  5. **Açılır Katmanlar & 4 Farklı Stagger Varyantı:**
+     - `data-slawn-modal`, `data-slawn-drawer="bottom | right | left"`, `data-slawn-popover`, `data-slawn-panel="fade | slide | blur"`, `data-slawn-toast`, `SlawnMotion.closeModal(el)`.
+     - `SlawnMotion.stagger(host, '.card', { max: 12, variant: 'up' | 'blur' | 'scale' | 'clip' })`: Liste ve filtre geçişlerinde projeye uygun stagger varyantı seç.
+  6. **Geri Bildirim & Durum Dönüşümü:**
+     - `SlawnMotion.confirmIcon(btn)`, `SlawnMotion.spinIcon(icon)`, `.sm-item-exit`, `.sm-progress-shimmer`, `.sm-complete-flash`, `[data-slawn-theme-fade]`.
+
+**Tekdüzelik Yasağı (Eşleştirme Kuralı):**
+- Aynı sayfada her şeye aynı `translateY(6px)` veya her düğmeye aynı `sheen` efektini kopyalama.
+- Örnek dengeli eşleştirmeler:
+  - *İsviçre / Editoryal / Mağaza:* `data-motion="editorial"` veya `snappy` + başlıkta `hero-text`, vitrin fotoğrafında `data-slawn-curtain`, ızgara ayırıcılarında `line`, fiyat hesaplayıcıda `countTo`, CTA'da `fill` veya `arrow`, filtrede `stagger({ variant: 'clip' })`.
+  - *Cam / Uygulama / Dashboard:* `data-motion="spring"` + `data-slawn-indicator`, koyu/cam kartlarda `data-slawn-spotlight`, switch/modal geçişleri, kartlarda `stagger({ variant: 'blur' })`, aksiyonlarda `confirmIcon`.
 
 **Altın kurallar:**
-- Varsayılan sade ve sessizdir; bu reçeteleri yalnızca kullanıcı istediğinde ve proje kuralları izin verdiğinde uygula.
+- **Ses efektleri** varsayılan olarak kapalıdır (yalnızca kullanıcı isterse eklenir); **zarif mikro-animasyonlar** ise arayüzün tuzu olarak varsayılan açıktır.
 - Tüm sesler kullanıcının ses ayarına (`mute` / `Ses Efektleri`) saygı gösterir ve yalnızca kullanıcı etkileşimiyle çalar.
 - Düşük ses düzeyi (`gain: 0.015–0.095`) ve kısa sönüm (`40–360ms`) kullan; rahatsız edici tiz frekanslardan kaçın.
 - Hareketlerde hem `prefers-reduced-motion: reduce` hem de projenin kendi hareket bayrağına (`data-hareket="azalt"` vb.) saygı göster; günde 50+ kez yapılan işleri (yazma, arama) yavaşlatma.
