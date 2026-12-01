@@ -120,11 +120,15 @@
     opacity: 0.4;
 }
 
-/* Masked kinetic headline line-by-line rise */
+/* Masked kinetic headline line-by-line rise — safe padding preserves Turkish descenders & accents (ç, ş, g, p, y, İ, Ğ) */
 [data-slawn-reveal="hero-text"] {
     overflow: hidden;
     display: inline-block;
     vertical-align: bottom;
+    padding-top: 0.06em;
+    margin-top: -0.06em;
+    padding-bottom: 0.18em;
+    margin-bottom: -0.18em;
 }
 [data-slawn-reveal="hero-text"] > .sm-line-inner {
     display: inline-block;
