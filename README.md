@@ -69,6 +69,7 @@ slawn-design/
 │   ├── dom-audit.js                       # Salt-okunur canlı DOM, kontrast, reveal ve a11y tarayıcısı
 │   └── sprite-cutout.py                   # Saf beyaz veya fark-alfa arka planı şeffaf PNG sprite'a çeviren araç
 └── references/
+    ├── 3b-sahne-rehberi.md                # Ücretsiz Blender → .glb → Three.js PBR & birinci şahıs 3B sahne rehberi
     ├── design-md-sablonu.md               # Mod B başlangıç DESIGN.md şablonu
     ├── denetim-kontrol-listesi.md         # 8 boyutlu Hata Avı + İyileştirme Fikri kontrol listesi
     ├── iyi-arayuz-puf-noktalari.md        # AI Slop kara listesi, UI Craft, scrollbar, sahne tutarlılığı & atmosfer

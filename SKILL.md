@@ -105,7 +105,7 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
 ### 3. Hareket, Görsel ve Duyusal Uygulama
 - **Fiziksel Mikro-Hareket (`slawn-motion` v2.0 — Varsayılan Açık, Tekdüzelik Yasak):** Proje kuralları yasaklamadığı sürece her Mod B tasarımında **arayüzün tuzu olarak mutlaka uygula**. Hazır [assets/slawn-motion.css](./assets/slawn-motion.css) + [assets/slawn-motion.js](./assets/slawn-motion.js) kütüphanesini projeye kopyalayıp seçilen dünyaya uygun profili (`spring | snappy | silk | editorial`) seç. **Tekdüzelik yasağı:** Her bölüme aynı `translateY` solmasını veya tüm düğmelere aynı beyaz `sheen` parlamasını kopyalama; 6 hareket ailesinden (`hero-text`, `clip-up`/`line`/`blur` atlama-güvenli scroll-reveal, `data-slawn-curtain` görsel açılışı, `fill`/`underline`/`arrow`/`sheen` CTA çeşitleri, `countTo` canlı sayı yuvarlama, `magnetic`/`spotlight`/`tilt`, 4 varyantlı `stagger`) sayfaya yakışan 3–4 tamamlayıcı primitif eşleştir → [references/ses-ve-hareket-receteleri.md](./references/ses-ve-hareket-receteleri.md). Yüksek frekanslı işleri yavaşlatma; `prefers-reduced-motion` ve `data-hareket="azalt"` bayrağına tam saygı göster.
 - **Katmanlı Ses *(İsteğe Bağlı / Opt-in)*:** Yalnızca kullanıcı istediğinde ve proje kuralları izin verdiğinde uygula → [references/ses-ve-hareket-receteleri.md](./references/ses-ve-hareket-receteleri.md).
-- **Özel Görseller & Şeffaf Sprite'lar *(Gerektiğinde)*:** Düz CSS/canvas elipsi yerine ortamındaki görsel üretim aracını (mevcut görsel aracı, kullanıcı görseli veya özel SVG) kullan:
+- **Özel Görseller, 3B Sahneler & Şeffaf Sprite'lar *(Gerektiğinde)*:** 3B / mekânsal bir arayüz istendiğinde (Blender → `.glb` → Three.js + PBR/AO + birinci şahıs kamera) [references/3b-sahne-rehberi.md](./references/3b-sahne-rehberi.md) rehberini uygula. 2B sahnelerde düz CSS/canvas elipsi yerine ortamındaki görsel üretim aracını (mevcut görsel aracı, kullanıcı görseli veya özel SVG) kullan:
   - **Opak nesneler** (balık, karakter, ikon) → saf beyaz (`#FFFFFF`) zeminli üret, dıştan flood-fill ile kes:
     ```powershell
     python scripts/sprite-cutout.py <girdi.jpg> <cikti.png> --max-size 360 --tol 24
@@ -165,3 +165,4 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
 - Hazır salt-okunur DOM/kontrast/taşma tarayıcısı: [scripts/dom-audit.js](./scripts/dom-audit.js)
 - Hazır sıfır-bağımlılıklı animasyon kütüphanesi: [assets/slawn-motion.css](./assets/slawn-motion.css) · [assets/slawn-motion.js](./assets/slawn-motion.js)
 - Hazır canlı görsel stil önizleme panosu (Aşama 0.5): [assets/slawn-stil-onizleme.html](./assets/slawn-stil-onizleme.html)
+- 3B Blender → `.glb` → Three.js mekânsal sahne rehberi: [references/3b-sahne-rehberi.md](./references/3b-sahne-rehberi.md)
