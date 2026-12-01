@@ -47,7 +47,7 @@ Masaüstü kabuklarda DOM ve ekran görüntüsü okumak için Chrome DevTools Pr
   # Ardından projeye göre geliştirme komutu (örn. npm run tauri dev)
   ```
   - İş bitince ortam değişkenini temizle: `Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`.
-  - Eğer uygulama kamera/mikrofon açıyorsa gerçek cihazı tetiklememek için sahte medya bayraklarını (`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`) ekle; proje özelinde bir CDP skill'i varsa (örn. `frogcord-cdp-dogrula`) onun güvenlik kurallarına uy.
+  - Eğer uygulama kamera/mikrofon açıyorsa gerçek cihazı tetiklememek için sahte medya bayraklarını (`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`) ekle; projeye özel bir CDP doğrulama skill'i varsa onun güvenlik kurallarına uy.
 - **Electron:**
   ```powershell
   # Uygulamayı uzak hata ayıklama portuyla başlat

@@ -20,7 +20,7 @@ Canlı bir arayüzü gerçek bir kullanıcı gibi gezerek **kanıtlı hata/UX ra
 ## Öncelik ve Varsayılan Kuralı
 
 1. **Öncelik sırası:** `Proje kuralları (AGENTS.md / CLAUDE.md / proje tasarım kararları) > Kullanıcı tercihi > Bu skill`. Proje animasyonları kapatıyorsa, `data-hareket="azalt"` gibi özel hareket bayrağı kullanıyorsa veya ses efektlerini reddediyorsa proje kuralı her zaman kazanır.
-2. **Varsayılan kuralı (Sessiz ama Canlı):** **Ses efektleri** varsayılan olarak kapalıdır (yalnızca kullanıcı isterse eklenir). **Zarif mikro-animasyonlar (`slawn-motion`) ise varsayılan olarak AÇIKTIR** — animasyon arayüzün tuzudur; proje kuralı veya `prefers-reduced-motion` açıkça kapatmadıkça her Mod B arayüzünde kayan sekme göstergeleri, düğme/CTA basma ve hover tepkileri, yumuşak modal/panel geçişleri ve kademeli girişler kendiliğinden uygulanır (kullanıcının ayrıca istemesini bekleme).
+2. **Varsayılan kuralı (Sessiz ama Canlı):** **Ses efektleri** varsayılan olarak kapalıdır (yalnızca kullanıcı isterse eklenir). **Zarif mikro-animasyonlar (`slawn-motion`) ise varsayılan olarak AÇIKTIR** — animasyon arayüzün tuzudur; proje kuralı veya `prefers-reduced-motion` açıkça kapatmadıkça her Mod B arayüzünde kayan sekme göstergeleri, düğme/CTA basma ve hover tepkileri, yumuşak modal/panel geçişleri ve kademeli girişler kendiliğinden uygulanır (kullanıcının ayrıca istemesini bekleme). `DESIGN.md` yazılırken projede hareket tercihi (ör. `data-hareket` bayrağı, "animasyon kapalı" kararı) varsa hareket profili oradan alınır, varsayılan açık profil uygulanmaz.
 3. **Çoklu ajan taşınabilirliği:** Bu protokol Antigravity, Claude Code, Cursor ve Codex'te aynı şekilde çalışır; "tarayıcı aracı", "görsel okuma aracı", "görsel üretim aracı" ve "kullanıcıya soru sorma" adımlarında bulunduğun ortamın kendi yerel araçlarını kullan.
 
 ## Mod Seçimi (İlk Karar)
@@ -33,8 +33,8 @@ Canlı bir arayüzü gerçek bir kullanıcı gibi gezerek **kanıtlı hata/UX ra
 *Kullanıcı hangi modu istediğini belirtmediyse tek kısa soruyla netleştir.*
 
 **Kullanma:**
-- Yalnızca statik kaynak kodu incelemesinde (`web-design-guidelines` kullan).
-- Yalnızca tek metriğe odaklı derin performans profillemesinde (`debug-optimize-lcp`, `memory-leak-debugging` kullan).
+- Yalnızca statik kaynak kodu incelemesinde (statik kod incelemesi için bir kod inceleme aracı kullan).
+- Yalnızca tek metriğe odaklı derin performans veya bellek profillemesinde (tarayıcı performans ve bellek profilleme araçlarını kullan).
 
 ## Güvenlik Kuralları (İki Modda da Geçerli)
 
@@ -120,7 +120,7 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
 **Kullanıcıya "bitti" demeden önce ZORUNLUDUR — hiçbir açılır yüzeyi kontrol etmeden geçme:**
 1. Değişiklikleri canlı tarayıcıda (cache-bypass hard reload ile) aç, konsol/ağ hatalarını (`0` olmalı) ve [scripts/dom-audit.js](./scripts/dom-audit.js) çıktısını kontrol et.
 2. **Sıfır Kontrolsüz Yüzey Kuralı:** Yalnızca ana ekrana bakıp durma! Sayfada erişilebilir olan **HER modalı** (`+ Yeni`, `Ayarlar`, `Kurulum/Yardım`, `Detay`), çok sekmeli modalların **HER sekmesini**, her görünüm modunu (`Izgara/Liste`), her kayan seçiciyi (`segmented control`), her temayı (`Açık/Koyu`) ve mobil genişliği (`375×812`) tek tek açıp öğelerin üst üste binmediğini, kaçan/ışınlanan düğme olmadığını ve hizalamaların `0px` oturduğunu doğrula.
-3. Son ekran görüntüsünü dosya/görsel okuma aracınla **kendi gözünle aç** (bakmadan asla "düzeldi/bitti" deme!) ve şu 6 sorudan geçir:
+3. Son ekran görüntüsünü dosya/görsel okuma aracınla **kendi gözünle aç** (bakmadan asla "düzeldi/bitti" deme!) ve şu 7 sorudan geçir:
    - **Tek malzeme dili & görsel tutarlılık:** Fotoğraf/illüstrasyon arka plan üstüne yapıştırılmış düz 2B CSS kutusu, arka plan perspektifini bozan yapay efekt veya bölüm geçiş dikişi / ufuk-zemin çizgisi tarafından kesilen bir ön plan öğesi/avatarı var mı? Ön plan öğeleri soluklaşmadan net ve tüm arayüz diliyle tutarlı mı?
    - **Saflık vs. Hamlık Dengesi (Silme + Zanaat Cilası Testi):** Gözü yoran gereksiz eyebrow etiketi, seri numarası, 3'lü dolgu şeridi veya ikincil rozet kalabalığı var mı? (*"3 öğe çıkarsam daha saf olur mu?"*) **Diğer yandan ekran çok ham/çıplak (wireframe gibi) mı kalmış?** İnce malzeme dokusu, `1px` ışık kenarı, katmanlı gölge ve temaya özgü 1–2 sessiz görsel imza ile "özenilmiş ürün" hissi veriyor mu?
    - **Görsel kalite & kart istismarı:** Ucuz vektör/elips, sprite etrafında beyaz kenar kutusu veya gereksiz "kutu içinde kutu" gürültüsü var mı?
@@ -150,7 +150,7 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
 | Aynı iskeletin sadece renklerini değiştirmek (reskin) | Yerleşimi, metaforu, özel görselleri/sprite'ları ve katmanlı sesleri birlikte kurgula. |
 | AI Slop klişeleri üretmek (mor/cyan neon glow, süs `⚡/✨`, boş metrik kutuları) | Seçilen dünyaya özgü, zamansız ve klişesiz estetik kur. |
 | Mod B'de kullanıcı özel görsel seçtiği hâlde düz canvas elipsiyle karakter/sahne çizmek | Opak nesneyi görsel üretim aracı + `python scripts/sprite-cutout.py` ile şeffaf sprite yap; cam nesneyi CSS/SVG ile kur. |
-| Ekran görüntüsüne gözle bakmadan "bitti" demek | Mod B'nin 5 maddelik Öz-Eleştiri Kapısı'ndan geçirip kusur varsa 1 tur cilala. |
+| Ekran görüntüsüne gözle bakmadan "bitti" demek | Mod B'nin 7 maddelik Öz-Eleştiri Kapısı'ndan geçirip kusur varsa 1 tur cilala. |
 
 ## Referans Dosyaları ve Araçlar
 
