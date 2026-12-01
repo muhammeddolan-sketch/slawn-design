@@ -4,6 +4,15 @@ Bu rehber **yalnızca** kullanıcı 3B / mekânsal bir arayüz (ör. etkileşiml
 
 ---
 
+## 0. 3B vs. 2B Gerçekçilik Kapısı (Karar Öncesi)
+- **Ham Prosedürel Primitif Yasağı:** Organik doğa ve atmosfer sahnelerinde (bataklık, orman, göl, oda) yalnızca çıplak silindir, düz koni ve pürüzsüz küre birleştirerek "oyuncak/düşük-poligon" görünümlü sahne çıkarma.
+- **Doğru Aracı Seç:**
+  - **Gerçek 3B sahne** yalnızca yüksek detaylı/heykel geometri + gerçek 2K PBR dokular (Poly Haven CC0 veya Blender bake) + doğru ışık/çevre haritasıyla inandırıcı olacaksa seçilir.
+  - Hedef asıl olarak **atmosfer, derinlik ve sade odak** ise kullanıcıya önce **sanat yönetimli 2B sahne + hafif WebGL/CSS atmosferi** (yumuşak sis, ateşböceği, su halkası, fare paralaksı) seçeneğini dürüstçe öner; hem daha keskin hem daha tutarlı sonuç verir.
+- **2B–3B Kolaj Yasağı:** 3B sahnenin üstüne düz 2B çizgi film çıkartması veya ağır kutu yığını yapıştırma; arayüz metni sahnenin boşluğunda nefes almalı.
+
+---
+
 ## 1. Blender Headless (`bpy`) → `.glb` Üretimi
 - Önce ortamda `blender` kurulu mu kontrol et (`Get-Command blender` veya `C:\Program Files\Blender Foundation\`).
   - **Blender varsa:** Tek bir Python betiği (`scripts/sahne_uret.py`) yazıp headless çalıştır (`blender --background --python scripts/sahne_uret.py`) ve tek parça `assets/sahne.glb` dışa aktar (`export_format='GLB'`, `export_apply=True`).

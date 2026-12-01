@@ -228,6 +228,81 @@
       text: (el.textContent || '').trim().slice(0, 40)
     }));
 
+  // 5. Visual token drift (too many distinct font stacks or border-radius values)
+  const fontSet = new Set();
+  const radiusSet = new Set();
+  for (const el of document.querySelectorAll('h1, h2, h3, p, a, button, input, section, article')) {
+    if (isVisuallyHidden(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 16 || r.height < 12) continue;
+    const st = getComputedStyle(el);
+    const primaryFont = (st.fontFamily || '').split(',')[0].replace(/['"]/g, '').trim();
+    if (primaryFont) fontSet.add(primaryFont);
+    if (el.matches('a, button, input, section, article')) {
+      const br = st.borderRadius;
+      if (br && br !== '0px' && !br.includes('50%')) radiusSet.add(br);
+    }
+  }
+  const tokenDrift = {
+    fontFamiliesCount: fontSet.size,
+    fontFamilies: [...fontSet].slice(0, 8),
+    borderRadiiCount: radiusSet.size,
+    borderRadii: [...radiusSet].slice(0, 10),
+    warning: fontSet.size > 3 || radiusSet.size > 4
+  };
+
+  // 6. Fixed/sticky top header overlapping main headings or hero controls
+  const headerOverlapCandidates = [];
+  for (const hdr of document.querySelectorAll('header, nav, [role="banner"]')) {
+    if (isVisuallyHidden(hdr)) continue;
+    const st = getComputedStyle(hdr);
+    if (st.position !== 'fixed' && st.position !== 'sticky') continue;
+    const hr = hdr.getBoundingClientRect();
+    if (hr.top > 8 || hr.height < 28 || hr.width < vw * 0.5) continue;
+    for (const target of document.querySelectorAll('main h1, main h2, main a, main button')) {
+      if (hdr.contains(target) || isVisuallyHidden(target)) continue;
+      const tr = target.getBoundingClientRect();
+      if (tr.width < 12 || tr.height < 12) continue;
+      if (tr.top < hr.bottom - 2 && tr.bottom > hr.top) {
+        headerOverlapCandidates.push({
+          headerBottom: Math.round(hr.bottom),
+          targetTop: Math.round(tr.top),
+          target: (getAccessibleName(target) || target.textContent || target.tagName).trim().slice(0, 40)
+        });
+      }
+    }
+  }
+
+  // 7. Horizontal/vertical text clipping on controls, tabs, and headings
+  const textClipCandidates = [...document.querySelectorAll('h1, h2, h3, a, button, [role="tab"]')]
+    .filter((el) => {
+      if (isVisuallyHidden(el)) return false;
+      const st = getComputedStyle(el);
+      if (st.overflowX === 'visible' && st.overflowY === 'visible') return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 20 || r.height < 14 || r.bottom < 0 || r.top > vh) return false;
+      return el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 3;
+    })
+    .slice(0, 10)
+    .map((el) => ({
+      tag: el.tagName,
+      text: (el.textContent || '').trim().slice(0, 40),
+      overflowW: Math.max(0, el.scrollWidth - el.clientWidth),
+      overflowH: Math.max(0, el.scrollHeight - el.clientHeight)
+    }));
+
+  // 8. Above-the-fold density (interactive controls + badges inside initial viewport)
+  const aboveFoldControls = [...document.querySelectorAll('a, button, input, select')]
+    .filter((el) => {
+      if (isVisuallyHidden(el)) return false;
+      const r = el.getBoundingClientRect();
+      return r.width >= 16 && r.height >= 16 && r.top >= 0 && r.bottom <= vh + 12;
+    }).length;
+  const aboveTheFoldDensity = {
+    interactiveCount: aboveFoldControls,
+    highDensityWarning: aboveFoldControls > 14
+  };
+
   return {
     note: 'Candidates only — verify visually via screenshot before reporting.',
     url: location.href,
@@ -245,6 +320,10 @@
     stickyHeaderContrastRisk,
     decorativeOverlapCandidates,
     nonKeyboardClickablesCount: nonKeyboardClickables.length,
-    nonKeyboardClickables
+    nonKeyboardClickables,
+    tokenDrift,
+    headerOverlapCandidates: headerOverlapCandidates.slice(0, 6),
+    textClipCandidates,
+    aboveTheFoldDensity
   };
 })();

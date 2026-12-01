@@ -125,6 +125,17 @@ Kullanıcı belirli bir tema veya görsel dünya seçtiğinde, bunu yalnızca `-
 - **Sahne İçi Hayali Tipografi (Etkileşimli Sahne / 3B Görsellerde):** Tam ekran illüstrasyon veya 3B sahne üstüne metin yerleştirilmesi gerekiyorsa, metni görselin odak nesnesini kapatmayacak sakin gökyüzü/boşluk alanına **kutusuz, çerçevesiz, hafif saydam** yerleştir ve kullanıcı kamerayı/sayfayı kaydırıp başka odak noktasına geçtiğinde **yumuşakça bulanıklaşıp eriyerek (`opacity + blur + translateY`)** kaybolmasını sağla.
 - **Altın Ölçü (2–3 İmza Kuralı):** Süsleme asla yeni metin bloğu, sahte metrik kutusu veya ekstra buton eklemek değildir; var olan boşluğu ve bileşeni parlatan **en fazla 2–3 sessiz zanaat dokunuşu** kullan — hamlığı öldür, ama kalabalık yaratma.
 
+## 10. Ekran Görüntüsü Kusur Avı Protokolü
+
+Ekran görüntüsüne tek bakışta "güzel görünüyor" deyip geçme; görüntüyü **4 ayrı bölgeye bölerek** bilinçli kusur avı yap:
+
+1. **Üst Çubuk & Kenarlar:** Sabit başlık alttaki `<h1>` veya içeriğe dokunuyor mu? Üst çubukta gereksiz hap çerçevesi/kalabalık var mı?
+2. **İlk Ekran Odak & Boşluk:** İlk bakışta göz tek bir ana başlığa ve tek birincil aksiyona mı gidiyor, yoksa rozet/ikon/çıkartma gürültüsü mü dağılıyor? `dom-audit.js`'in `tokenDrift` (köşe/font sapması) ve `aboveTheFoldDensity` uyarıları temiz mi?
+3. **Görsel Tutarlılık & Malzeme Dikişleri:** 3B/fotoğraf sahne üstüne yapışık 2B düz çizim, ham düşük-poligon geometri (sivri koni, plastik tümsek), eksik birim/simge (`₺`, `%`) veya iki satıra taşan kontrol çubuğu var mı?
+4. **Mobil (`375×812`) & Kırpılma:** Yatay taşma `0px` mi, başlık veya sabit oklar metinle çakışıyor mu, Türkçe harf kuyrukları (`ç, ş, ğ, y`) veya buton metinleri kırpılıyor mu?
+
+**Zorunlu Öz-Eleştiri Kuralı:** İlk ekran görüntüsü incelemesinde kullanıcıya sunmadan önce **en az 2 somut kusur veya cilalama fırsatı** ara; gerçekten yoksa her 4 bölgenin neden temiz olduğunu kısa kanıtla doğrula.
+
 ---
 
 ## İyileştirme Fikri Kalite Filtresi
