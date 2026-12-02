@@ -19,3 +19,8 @@
 - **`<defs>` ID çakışması:** Aynı sayfada iki inline SVG aynı `id="grad1"` veya `id="grain"` adını paylaşırsa ikincisi görünmez olur. Her `<filter>`, `<pattern>`, `<gradient>`, `<clipPath>` için benzersiz önek (`SlawnSVG.uid('grad')`) üret.
 - **Sıkı CSP (`img-src 'self'`):** `background-image: url("data:image/svg+xml,...")` sıkı CSP altında engellenebilir. Mikro-dokularda `data:` URI yerine doğrudan inline DOM `<svg>` (`SlawnSVG.texture('paper-grain')`) veya yerel `.svg` dosyası kullan.
 - **Erişilebilirlik:** Süs ikonları ve arka plan dokuları mutlaka `aria-hidden="true" focusable="false"` taşır. Yalnızca ikondan oluşan düğmelerde erişilebilir ad (`aria-label`) üst `<button>` üzerinde bulunur; anlam taşıyan bağımsız grafiklerde `role="img" aria-label="..."` verilir.
+
+## 4. Marka, Sahne & İterasyon Zanaati
+- **İlk Kart Her Zaman "Mevcut (Referans)":** Mevcut bir logo, bileşen veya sahneyi yenilerken Aşama 0.5 önizlemesinde ilk kart mutlaka mevcut hâli gösterir; fotoğraf/boş içerik, koyu/açık tema ve `16px / 32px / 64px` ölçek geçişleri aynı panoda canlı test edilir.
+- **Silüet DNA'sını Koru:** Çalışan bir markayı/maskotu yenilerken oranlarını daraltıp kimliğini bozma; ana silüeti koruyup değeri kırık yansıma, maske derinliği ve `<32px` optik kesim sadeleştirmesiyle yükselt.
+- **Sıvı & Su Yüzeylerinde "Duvar" Etkisini Kır:** Düz `2px` çizgi + düz dikdörtgen degrade su değil duvar hissi verir. Gerçek su derinliği için yumuşak menisküs kenarı, temas noktasında koyu çene/taban gölgesi ve altında sabit `feTurbulence`/`feDisplacementMap` veya dilimli `<mask>` ile kırılan ters yansıma kullan (filtreyi her karede değiştirme; yalnızca yansıma grubunu GPU `transform` ile hafifçe sal).
