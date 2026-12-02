@@ -1,6 +1,6 @@
 # Slawn Motion Kütüphanesi, Katmanlı Ses ve Fiziksel Hareket Reçeteleri
 
-Tek osilatörlü düz "bip" sesleri ve lineer CSS geçişleri arayüzü yapay/ucuz hissettirir. Aşağıda önce **doğrudan projeye kopyalanabilir sıfır bağımlılıklı `slawn-motion` kütüphanesi**, ardından 4 estetik dünya için **katmanlı akustik Web Audio reçeteleri** yer alır.
+Tek osilatörlü düz "bip" sesleri ve lineer CSS geçişleri arayüzü yapay/ucuz hissettirir. Aşağıda önce **doğrudan projeye kopyalanabilir sıfır bağımlılıklı `slawn-motion` kütüphanesi**, ardından dünya başına hareket karakteri ve en sonda **hazır ses kütüphanesi `slawn-sound`** (8 dünya × 14 olay, ölçülmüş) yer alır. Sesi elle reçeteden yazma; kütüphaneyi kopyala.
 
 ## 0. Hazır Kütüphane: `assets/slawn-motion.css` + `assets/slawn-motion.js` (v2.0.0)
 
@@ -49,7 +49,7 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
 **Altın kurallar:**
 - **Ses efektleri** varsayılan olarak kapalıdır (yalnızca kullanıcı isterse eklenir); **zarif mikro-animasyonlar** ise arayüzün tuzu olarak varsayılan açıktır.
 - Tüm sesler kullanıcının ses ayarına (`mute` / `Ses Efektleri`) saygı gösterir ve yalnızca kullanıcı etkileşimiyle çalar.
-- Düşük ses düzeyi (`gain: 0.015–0.095`) ve kısa sönüm (`40–360ms`) kullan; rahatsız edici tiz frekanslardan kaçın.
+- Sesleri elle sentezleme; `assets/slawn-sound.js` kullan (kulak dostu güvenlik zinciri içinde). Yeni ses eklersen `scripts/ses-olc.mjs` 0 uyarı vermeden bitmiş sayma.
 - Hareketlerde hem `prefers-reduced-motion: reduce` hem de projenin kendi hareket bayrağına (`data-hareket="azalt"` vb.) saygı göster; günde 50+ kez yapılan işleri (yazma, arama) yavaşlatma.
 
 ---
@@ -60,13 +60,7 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
 - **Yay eğrisi:** `cubic-bezier(0.34, 1.56, 0.64, 1)` (`180–240ms`, hafif taşmalı oturma).
 - **İmza fizik:** Fare derinlik paralaksı (`translate3d`), basınca `scale(0.94)`, suya düşmede yayılan eliptik su halkası, yükselen şeffaf kabarcıklar.
 
-**Katmanlı Ses Reçeteleri (Web Audio API):**
-| Olay | Katmanlar |
-|---|---|
-| **Suya Düşme (`splash`)** | 1) Bandpass filtreli kısa beyaz gürültü (`900Hz → 2600Hz`, `Q: 2.4`, `110ms`, `gain: 0.075`) + 2) Ana damla sinüs rezonansı (`210Hz → 680Hz`, `150ms`, `gain: 0.095`) + 3) `+90ms` sonra ikincil küçük damla yankısı (`520Hz → 1180Hz`, `90ms`, `gain: 0.05`). |
-| **Su Altı Yutma (`chomp`)** | Lowpass (`1100Hz`) arkasından `65ms` aralıklı çift yükselen sinüs (`280→610Hz`, `390→860Hz`). |
-| **Cam Dokunuşu (`tap`)** | Çift harmonik sinüs (`920Hz` + `1380Hz`, `120ms` temiz sönüm, `gain: 0.055 / 0.028`). |
-| **Tamamlandı (`complete`)** | 5 notalı marimba-harp majör-9 arpeji (`C5, E5, G5, B5, D6` — her nota `sine` + `%22` oktav `triangle` harmoniği, `68ms` adım, `360ms` sıcak sönüm). |
+**Ses:** `slawn-sound` → `<html data-sound-theme="aero">` (aşağıdaki §5).
 
 ---
 
@@ -76,12 +70,7 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
 - **Eğri:** `cubic-bezier(0.2, 0, 0, 1)` (`90–140ms`, keskin ve kararlı).
 - **İmza fizik:** Basınca `translateY(1.5px)` + alt gölge kısılması (gerçek fiziksel tuş çökmesi), çevirmeli kadran/sürgü tıklamaları.
 
-**Katmanlı Ses Reçeteleri:**
-| Olay | Katmanlar |
-|---|---|
-| **Mekanik Şalter (`switch`)** | 1) Çok kısa highpass tıklama gürültüsü (`1800Hz`, `18ms`, `gain: 0.06`) + 2) Tok gövde rezonansı (`160Hz → 95Hz` triangle, `45ms`, `gain: 0.07`). |
-| **Kadran Çentiği (`detent`)** | `12ms` bandpass gürültü (`1200Hz`, `Q: 3.5`, `gain: 0.035`) — her adımda mikro tık. |
-| **Tamamlandı (`chime`)** | Sıcak Rhodes/elektrik piyano hissi: `F4 + A4 + C5` aynı anda (`sine` + hafif detune `+3Hz`, `420ms` yumuşak sönüm). |
+**Ses:** `slawn-sound` → `<html data-sound-theme="analog">` (aşağıdaki §5).
 
 ---
 
@@ -91,11 +80,7 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
 - **Eğri:** `cubic-bezier(0.22, 1, 0.36, 1)` (`140–220ms`, yumuşak yavaşlama).
 - **İmza fizik:** Modal girişinde `scale(0.97) → 1`, yumuşak opaklık geçişi, alt çizgi/ayraç genişlemesi; yüksek frekanslı işlerde `0ms`.
 
-**Katmanlı Ses Reçeteleri (Varsayılan Sessiz / İsteğe Bağlı):**
-| Olay | Katmanlar |
-|---|---|
-| **Sayfa / Çekmece (`page`)** | Çok kısık bandpass pembe/beyaz gürültü hışırtısı (`600Hz → 1400Hz`, `80ms`, `gain: 0.02`). |
-| **Mühür / Kaydet (`stamp`)** | Yumuşak ahşap tık (`240Hz → 140Hz` sine, `55ms`, `gain: 0.04`). |
+**Ses:** `slawn-sound` → `<html data-sound-theme="editoryal">` (aşağıdaki §5).
 
 ---
 
@@ -105,31 +90,55 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
 - **Yay eğrisi:** `cubic-bezier(0.34, 1.68, 0.64, 1)` (`220–280ms`).
 - **İmza fizik:** Jöle squash-and-stretch (`scale(1.18, 0.86) → scale(0.94, 1.08) → scale(1)`), sıralı kart girişi (`stagger: 35ms`), küçük parıltı/konfeti patlamaları.
 
-**Katmanlı Ses Reçeteleri:**
-| Olay | Katmanlar |
-|---|---|
-| **Jöle Pop (`pop`)** | Hızlı yukarı kayan sinüs (`360Hz → 980Hz`, `75ms`, `gain: 0.06`). |
-| **Başarı (`fanfare`)** | Neşeli 3'lü kısa sıçrama (`G5 → B5 → D6`, `55ms` aralık, `triangle` + yumuşak lowpass `2600Hz`). |
+**Ses:** `slawn-sound` → `<html data-sound-theme="pop">` (aşağıdaki §5).
 
 ---
 
-## Kısa Başlangıç Kalıbı (Web Audio Gürültü Tamponu)
+## 5. Hazır Ses Kütüphanesi: `assets/slawn-sound.js` (v1.0)
+
+Tek osilatörlü "bip", filtresiz beyaz gürültü ve rampasız başlangıç (çıt) sesi ucuz ve kulak tırmalayıcı yapar; her ajanın reçeteyi farklı yorumlaması da tutarsızlık getirir. Bu yüzden ses **elle yazılmaz**: `assets/slawn-sound.js` projeye kopyalanır, dünya seçilir, olaylar işaretlenir.
+
+**Dünyalar (`<html data-sound-theme="...">`):**
+
+| Tema | Dünya | Karakter | Tavan | Yankı |
+|---|---|---|---|---|
+| `minimal` | Sakin minimal / premium | Derin, kadife çıtlar; uzun kullanımda yormaz (varsayılan) | 3,8 kHz | 0,35 sn |
+| `doga` | Doğa / organik | Odun tıkı, damla, yaprak hışırtısı, kuş cıvıltısı, kalimba | 4,6 kHz | 0,5 sn |
+| `retro` | Yumuşak retro / oyun | Süzgeçli kare/üçgen dalga, basamaklı notalar, kuru | 3,6 kHz | yok |
+| `uzay` | Uzay / ambiyans | Yumuşak FM çanları, pad kırıntıları; koyu temaya | 4,2 kHz | 1,8 sn |
+| `aero` | Su & cam (Frutiger Aero) | Kabarcık, damla, cam; marimba-arp başarı | 4,8 kHz | 0,6 sn |
+| `analog` | Sıcak analog / aygıt | Şalter, kadran çentiği, Rhodes | 4,0 kHz | 0,25 sn |
+| `editoryal` | Kâğıt & mürekkep | Sayfa hışırtısı, kalem tıkı, mühür; en sakin | 3,8 kHz | 0,3 sn |
+| `pop` | Oyunsu pop | Jöle pop, kısa fanfar; neşeli ama tiz değil | 4,2 kHz | 0,3 sn |
+
+**Olaylar (14):** `tap`, `hover`, `select`, `toggleOn`, `toggleOff`, `open`, `close`, `send`, `copy`, `notify`, `success`, `error`, `delete`, `loaded`.
+
+**Kullanım:**
+
+```html
+<html data-sound-theme="doga">
+<script src="/slawn-sound.js" defer></script>
+<button data-slawn-sound="tap">Kaydet</button>
+<button data-slawn-sound="toggle" aria-pressed="false">Bildirimler</button>  <!-- açılınca toggleOn, kapanınca toggleOff -->
+<a href="#" data-slawn-sound-hover>Menü</a>                                      <!-- yalnız fareli cihazlarda -->
+```
 
 ```javascript
-let _ctx = null, _noise = null;
-function getAudio() {
-  if (localStorage.getItem('sfx_enabled') === 'false') return null;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
-  if (!_ctx) _ctx = new Ctx();
-  if (_ctx.state === 'suspended') _ctx.resume().catch(() => {});
-  return _ctx;
-}
-function getNoise(ctx) {
-  if (_noise && _noise.sampleRate === ctx.sampleRate) return _noise;
-  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  return (_noise = buf);
-}
+SlawnSound.play('success');                 // koddan
+SlawnSound.enable(true);                    // ses düğmesi: tercih localStorage 'slawn-sound' ('on' | 'off')
+SlawnSound.setTheme('uzay'); SlawnSound.setVolume(0.6);
 ```
+
+**Kulak dostu güvenlik zinciri (her ses, her tema, kapatılamaz):**
+- En az `2ms` doğrusal giriş rampası (çıt yok) + üstel sönüm.
+- Tema tavan filtresi (`3,6–4,8 kHz` alçak geçiren) → `3,2 kHz` üstüne `−4 dB` raf → yumuşak sınırlayıcı (`−18 dB`, `8:1`).
+- Gürültüler beyaz değil **pembe**; yankı yumuşatılmış gürültüden, tiz kuyruğu yok.
+- Her çalışta `±%1,5–3` perde oynaması (tekrar yorgunluğu); olay başına hız sınırı (`35ms`, `hover` `70ms`); sekme gizliyken çalmaz.
+- Varsayılan **kapalı**; yalnız kullanıcı eylemine yanıt verir.
+
+**Kurallar:**
+- Dünya, `DESIGN.md`'deki görsel dünyayla aynı karakterde seçilir (cam arayüze `aero`, Braun/TE'ye `analog`, dergiye `editoryal`, koyu uzay temasına `uzay`; emin değilsen `minimal`).
+- Günde 50+ kez yapılan işlere (yazma, liste gezme) ses bağlama; `hover` yalnız birkaç ana öğede.
+- Yeni dünya ya da ses eklersen aynı tanım biçimini kullan (`{ k: 't'|'n'|'fm'|'p', f, f2, a, d, g, at, ... }`, açıklama dosyanın başında) ve iki adımı atlama:
+  1. **Dinlet:** `assets/slawn-ses-onizleme.html` sayfasını kullanıcıya aç (dünyayı baştan sona ya da aynı olayı 8 dünyada çal). Ajan sesi duyamaz; karar kullanıcının kulağındadır.
+  2. **Ölç:** `node scripts/ses-olc.mjs` → her ses çevrimdışı çizilir; tepe `−30…−12 dBFS` (hover `−44`'e kadar), tiz payı (`>3 kHz` enerji) `≤ %8`, etkileşim sesi `≤ 450ms`. Uyarı varken bitti deme.

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slawn Sound — Ses Önizlemesi</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 24px 64px; background: #121413; color: #ecebe4; font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; }
+  .kap { max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 21px; }
+  header p { margin: 4px 0 0; color: #a3a69c; font-size: 13.5px; max-width: 60ch; }
+  .denetim { display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: #a3a69c; }
+  input[type=range] { accent-color: #b6cf7c; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .temalar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; }
+  .tema { padding: 12px 14px; border: 1px solid #2c302d; border-radius: 12px; background: #181b19; text-align: left; transition: border-color .15s, background .15s; }
+  .tema b { display: block; font-size: 15px; }
+  .tema span { font-size: 12.5px; color: #a3a69c; }
+  .tema[aria-pressed=true] { border-color: #b6cf7c; background: #1e231d; }
+  .tema .yeni { color: #b6cf7c; font-weight: 700; }
+  .olaylar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .olay { padding: 16px 8px; border: 1px solid #2c302d; border-radius: 12px; background: #181b19; font-weight: 600; transition: transform .08s, border-color .15s; }
+  .olay:hover { border-color: #4a5047; }
+  .olay:active { transform: scale(.96); }
+  .olay small { display: block; margin-top: 2px; font-weight: 400; font-size: 11.5px; color: #8c9086; font-family: ui-monospace, Consolas, monospace; }
+  .olay.caliyor { border-color: #b6cf7c; }
+  .satir { display: flex; gap: 10px; margin: 18px 0 8px; flex-wrap: wrap; }
+  .dugme { padding: 9px 16px; border: 1px solid #3a3f3a; border-radius: 999px; background: transparent; font-weight: 600; font-size: 14px; }
+  .dugme:hover { border-color: #b6cf7c; }
+  h2 { margin: 36px 0 10px; font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #242824; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  td.uyari { color: #e8b86a; }
+  .not { margin-top: 12px; font-size: 13px; color: #a3a69c; max-width: 80ch; }
+  @media (max-width: 860px) { .temalar { grid-template-columns: repeat(2, 1fr); } .olaylar { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<div class="kap">
+  <header>
+    <div>
+      <h1>Slawn Sound · 8 dünya × 14 olay</h1>
+      <p>Bir dünya seç, olaylara tıkla. Hepsi aynı güvenlik zincirinden geçer: yumuşak giriş, tavan filtresi, tiz raf, sınırlayıcı, pembe gürültü. Kulaklıkla ve normal ses seviyesinde dinle.</p>
+    </div>
+    <label class="denetim">Ses <input type="range" id="hacim" min="0" max="1" step="0.05" value="0.8"></label>
+  </header>
+
+  <div class="temalar" id="temalar"></div>
+  <div class="olaylar" id="olaylar"></div>
+  <div class="satir">
+    <button class="dugme" id="sirali">Bu dünyayı baştan sona çal</button>
+    <button class="dugme" id="karsilastir">Aynı olayı 8 dünyada çal: <span id="kars-ad">tap</span></button>
+  </div>
+
+  <h2>Ölçüm (çevrimdışı çizim, yankı dahil)</h2>
+  <div class="satir"><button class="dugme" id="olc">Tüm sesleri ölç</button></div>
+  <table id="tablo" hidden>
+    <thead><tr><th>Dünya / olay</th><th>Tepe (dBFS)</th><th>Ortalama (dBFS)</th><th>Süre (ms)</th><th>Tiz payı (&gt;3 kHz)</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="not">Hedefler: tepe −24…−12 dBFS (diğer dünyalarla eşit düzey), tiz payı %8'in altında (üstü sarı), etkileşim sesleri 400 ms'nin altında. Ölçüm kulakla onayın yerini tutmaz; yalnız tiz yığılmasını ve düzey farkını yakalar.</p>
+  <pre id="olcum" hidden></pre>
+</div>
+
+<script src="./slawn-sound.js"></script>
+<script>
+(() => {
+  const S = window.SlawnSound;
+  const YENI = new Set(['minimal', 'doga', 'retro', 'uzay']);
+  const ETIKET = { tap: 'Dokun', hover: 'Üstüne gel', select: 'Seç', toggleOn: 'Anahtar açık', toggleOff: 'Anahtar kapalı', open: 'Aç', close: 'Kapat', send: 'Gönder', copy: 'Kopyala', notify: 'Bildirim', success: 'Başarı', error: 'Hata', delete: 'Sil', loaded: 'Yüklendi' };
+  let tema = 'minimal';
+  let karsOlay = 'tap';
+
+  const temalar = document.getElementById('temalar');
+  for (const [ad, t] of Object.entries(S.themes)) {
+    const b = document.createElement('button');
+    b.className = 'tema'; b.dataset.ad = ad;
+    b.innerHTML = `<b>${t.ad}</b><span>${YENI.has(ad) ? '<span class="yeni">yeni</span> · ' : 'temizlendi · '}tavan ${t.tavan} Hz${t.yanki ? ' · yankı ' + t.yanki.sure + ' sn' : ''}</span>`;
+    b.addEventListener('click', () => { tema = ad; isaretle(); S.play('tap', { theme: ad, force: true }); });
+    temalar.appendChild(b);
+  }
+  function isaretle() { for (const b of temalar.children) b.setAttribute('aria-pressed', String(b.dataset.ad === tema)); }
+  isaretle();
+
+  const olaylar = document.getElementById('olaylar');
+  for (const o of S.events) {
+    const b = document.createElement('button');
+    b.className = 'olay';
+    b.innerHTML = `${ETIKET[o]}<small>${o}</small>`;
+    b.addEventListener('click', () => {
+      karsOlay = o; document.getElementById('kars-ad').textContent = o;
+      S.play(o, { theme: tema, force: true });
+      b.classList.add('caliyor'); setTimeout(() => b.classList.remove('caliyor'), 250);
+    });
+    olaylar.appendChild(b);
+  }
+
+  document.getElementById('hacim').addEventListener('input', (e) => S.setVolume(Number(e.target.value)));
+  S.setVolume(0.8);
+
+  const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+  document.getElementById('sirali').addEventListener('click', async () => {
+    for (const o of S.events) { S.play(o, { theme: tema, force: true }); await bekle(o === 'success' || o === 'notify' ? 1100 : 650); }
+  });
+  document.getElementById('karsilastir').addEventListener('click', async () => {
+    for (const ad of Object.keys(S.themes)) { tema = ad; isaretle(); S.play(karsOlay, { theme: ad, force: true }); await bekle(900); }
+  });
+
+  // ---- Ölçüm ----
+  const db = (x) => (x > 0 ? 20 * Math.log10(x) : -Infinity);
+  function enerji(d) { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return s; }
+  async function olc(ad, o) {
+    const ham = (await S.render(ad, o)).getChannelData(0);
+    const tiz = (await S.render(ad, o, { highpass: 3000 })).getChannelData(0);
+    let tepe = 0; for (const x of ham) tepe = Math.max(tepe, Math.abs(x));
+    // süre: tepenin 50 dB altına son kez inilen an
+    const esik = tepe * Math.pow(10, -50 / 20);
+    let sonI = 0; for (let i = ham.length - 1; i >= 0; i--) if (Math.abs(ham[i]) > esik) { sonI = i; break; }
+    const etkin = ham.subarray(0, sonI + 1);
+    const ort = Math.sqrt(enerji(etkin) / Math.max(1, etkin.length));
+    return { ad, o, tepe: db(tepe), ort: db(ort), sure: Math.round((sonI / 44100) * 1000 - 10), tiz: enerji(tiz) / Math.max(1e-12, enerji(ham)) };
+  }
+  async function hepsiniOlc() {
+    const sonuc = [];
+    for (const ad of Object.keys(S.themes)) for (const o of S.events) sonuc.push(await olc(ad, o));
+    return sonuc;
+  }
+  function tabloyaYaz(sonuc) {
+    const tb = document.querySelector('#tablo tbody'); tb.innerHTML = '';
+    for (const r of sonuc) {
+      const tr = document.createElement('tr');
+      const tepeUyari = r.tepe > -12 || r.tepe < -30 ? ' class="uyari"' : '';
+      const tizUyari = r.tiz > 0.08 ? ' class="uyari"' : '';
+      tr.innerHTML = `<td>${S.themes[r.ad].ad} / ${r.o}</td><td${tepeUyari}>${r.tepe.toFixed(1)}</td><td>${r.ort.toFixed(1)}</td><td>${r.sure}</td><td${tizUyari}>%${(r.tiz * 100).toFixed(1)}</td>`;
+      tb.appendChild(tr);
+    }
+    document.getElementById('tablo').hidden = false;
+  }
+  document.getElementById('olc').addEventListener('click', async () => tabloyaYaz(await hepsiniOlc()));
+
+  // Başsız ölçüm: ?olc=1 → sonuç JSON olarak #olcum'a ve belge başlığına
+  if (new URLSearchParams(location.search).has('olc')) {
+    hepsiniOlc().then((sonuc) => {
+      tabloyaYaz(sonuc);
+      const pre = document.getElementById('olcum');
+      pre.textContent = JSON.stringify(sonuc.map((r) => ({ t: r.ad, o: r.o, tepe: +r.tepe.toFixed(1), ort: +r.ort.toFixed(1), sure: r.sure, tiz: +(r.tiz * 100).toFixed(1) })));
+      pre.hidden = false;
+      document.title = 'OLCUM-HAZIR';
+    }).catch((e) => { document.title = 'OLCUM-HATA ' + e.message; });
+  }
+})();
+</script>
+</body>
+</html>

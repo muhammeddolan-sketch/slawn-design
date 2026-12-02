@@ -64,9 +64,12 @@ slawn-design/
 ├── assets/
 │   ├── slawn-motion.css                   # Sıfır bağımlılıklı hareket & mikro-etkileşim stilleri (v2.0)
 │   ├── slawn-motion.js                    # 6 hareket ailesi, atlama-güvenli reveal & canlı sayaç motoru (v2.0)
+│   ├── slawn-sound.js                     # Kulak dostu ses kütüphanesi: 8 dünya × 14 olay, güvenlik zinciri (v1.0)
+│   ├── slawn-ses-onizleme.html            # Sesleri dinleme ve ölçme sayfası
 │   └── slawn-stil-onizleme.html           # Aşama 0.5 canlı renk, gerçek font ve yüzey dokusu önizleme panosu
 ├── scripts/
 │   ├── dom-audit.js                       # Salt-okunur canlı DOM, kontrast, reveal ve a11y tarayıcısı
+│   ├── ses-olc.mjs                        # Başsız Chrome'da ses ölçümü: tepe, süre, tiz payı
 │   └── sprite-cutout.py                   # Saf beyaz veya fark-alfa arka planı şeffaf PNG sprite'a çeviren araç
 └── references/
     ├── 3b-sahne-rehberi.md                # Ücretsiz Blender → .glb → Three.js PBR & birinci şahıs 3B sahne rehberi
@@ -76,7 +79,7 @@ slawn-design/
     ├── kategori-referanslari.md           # Kategori bazlı dünya standardı tasarım referansları
     ├── ortam-rehberi.md                   # Web, Tauri/Electron CDP, Mobil/Android bağlantı tarifleri
     ├── rapor-sablonu.md                   # Kanıtlı bulgu kartları ve Önce → Sonra fikir matrisi
-    └── ses-ve-hareket-receteleri.md       # 4 estetik dünya için katmanlı Web Audio ve yaylı hareket reçeteleri
+    └── ses-ve-hareket-receteleri.md       # Hareket reçeteleri ve slawn-sound kullanım kuralları
 ```
 
 ---
