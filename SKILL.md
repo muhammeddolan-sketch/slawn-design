@@ -165,5 +165,6 @@ Ayrıntılı maddeler: [references/denetim-kontrol-listesi.md](./references/dene
 - Hazır şeffaf PNG sprite kesici: [scripts/sprite-cutout.py](./scripts/sprite-cutout.py)
 - Hazır salt-okunur DOM/kontrast/taşma tarayıcısı: [scripts/dom-audit.js](./scripts/dom-audit.js)
 - Hazır sıfır-bağımlılıklı animasyon kütüphanesi: [assets/slawn-motion.css](./assets/slawn-motion.css) · [assets/slawn-motion.js](./assets/slawn-motion.js)
+- Hazır CSP uyumlu SVG ikon, mikro-doku ve halka grafik kütüphanesi: [assets/slawn-svg.js](./assets/slawn-svg.js) · önizleme [assets/slawn-svg-onizleme.html](./assets/slawn-svg-onizleme.html) · rehber [references/svg-tasarim-rehberi.md](./references/svg-tasarim-rehberi.md)
 - Hazır canlı görsel stil önizleme panosu (Aşama 0.5): [assets/slawn-stil-onizleme.html](./assets/slawn-stil-onizleme.html)
 - 3B Blender → `.glb` → Three.js mekânsal sahne rehberi: [references/3b-sahne-rehberi.md](./references/3b-sahne-rehberi.md)

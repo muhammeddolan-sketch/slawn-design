@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-slawn-motion="editorial">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Slawn SVG — Vektör & İkon Önizleme Panosu</title>
+<link rel="stylesheet" href="slawn-motion.css" />
+<style>
+  :root {
+    --bg: #F5F2EA;
+    --surface: #FAF8F3;
+    --surface-2: #ECE7DA;
+    --ink: #1C231D;
+    --muted: #5C655D;
+    --accent: #2F5D46;
+    --border: rgba(28, 35, 29, 0.11);
+    --hover: rgba(28, 35, 29, 0.07);
+    --radius: 6px;
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --surface: #181B1F;
+    --surface-2: #22262C;
+    --ink: #F1EFEA;
+    --muted: #989BA3;
+    --accent: #D9A65B;
+    --border: rgba(241, 239, 234, 0.11);
+    --hover: rgba(241, 239, 234, 0.09);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    padding: 32px 24px 64px;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  h1 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+  .sub { font-size: 0.88rem; color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .seg button, .ghost-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .seg button:hover, .ghost-btn:hover { background: var(--hover); color: var(--ink); }
+  .seg button.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  section { margin-bottom: 36px; }
+  h2 { font-size: 0.96rem; font-weight: 600; margin-bottom: 14px; color: var(--ink); }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+  }
+  .icon-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 16px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+  }
+  .icon-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .icon-card span { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.74rem; color: var(--muted); }
+
+  .tex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .tex-card {
+    position: relative;
+    height: 112px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    padding: 12px;
+  }
+  .tex-card .slawn-svg-texture { position: absolute; inset: 0; }
+  .tex-card span {
+    position: relative;
+    z-index: 1;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .donut-panel {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .donut-wrap { position: relative; width: 168px; height: 168px; }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .donut-center small { font-size: 0.74rem; color: var(--muted); }
+  .donut-center strong { font-size: 1.2rem; }
+  .legend { list-style: none; display: flex; flex-direction: column; gap: 8px; min-width: 190px; }
+  .legend li { display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; gap: 16px; }
+  .legend .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; margin-right: 8px; }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    font-size: 0.84rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Slawn SVG — Vektör &amp; İkon Kit</h1>
+        <p class="sub">24×24 optik ızgara, sıfır bağımlılık, CSP uyumlu mikro-dokular. Kopyalamak için ikona tıkla.</p>
+      </div>
+      <div class="controls">
+        <div class="seg" id="strokeSeg" role="group" aria-label="Çizgi kalınlığı">
+          <button type="button" data-stroke="1.5">1.5px</button>
+          <button type="button" data-stroke="1.75" class="active">1.75px</button>
+          <button type="button" data-stroke="2">2.0px</button>
+        </div>
+        <button type="button" class="ghost-btn" id="themeBtn" data-slawn-btn="ghost" aria-label="Temayı değiştir">
+          <span id="themeIcon"></span>
+          <span id="themeLabel">Koyu</span>
+        </button>
+      </div>
+    </header>
+
+    <section>
+      <h2>UI İkonları (25 adet · currentColor)</h2>
+      <div class="icon-grid" id="iconGrid"></div>
+    </section>
+
+    <section>
+      <h2>CSP Uyumlu Inline Mikro-Dokular (data: URI yok)</h2>
+      <div class="tex-grid" id="texGrid"></div>
+    </section>
+
+    <section>
+      <h2>Editoryal Halka Grafik (SlawnSVG.donut)</h2>
+      <div class="donut-panel">
+        <div class="donut-wrap" id="donutWrap">
+          <div class="donut-center">
+            <small id="donutLabel">Toplam</small>
+            <strong id="donutVal">%100</strong>
+          </div>
+        </div>
+        <ul class="legend" id="donutLegend"></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>Kopyalandı</div>
+
+  <script src="slawn-motion.js"></script>
+  <script src="slawn-svg.js"></script>
+  <script>
+    let currentStroke = 1.75;
+    const iconGrid = document.getElementById('iconGrid');
+    const texGrid = document.getElementById('texGrid');
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function notify(msg) {
+      clearTimeout(toastTimer);
+      toast.textContent = msg;
+      toast.hidden = false;
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+    }
+
+    function renderIcons() {
+      iconGrid.innerHTML = '';
+      SlawnSVG.icons.forEach((name) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-card';
+        const svg = SlawnSVG.icon(name, { size: 22, stroke: currentStroke });
+        const label = document.createElement('span');
+        label.textContent = name;
+        btn.appendChild(svg);
+        btn.appendChild(label);
+        btn.addEventListener('click', async () => {
+          const markup = svg.outerHTML;
+          try { await navigator.clipboard.writeText(markup); } catch {}
+          notify(`"${name}" SVG kodu kopyalandı`);
+        });
+        iconGrid.appendChild(btn);
+      });
+    }
+
+    function renderTextures() {
+      texGrid.innerHTML = '';
+      [
+        ['paper-grain', 0.08],
+        ['dot-matrix', 0.08],
+        ['blueprint-grid', 0.08],
+        ['diagonal-hatch', 0.08]
+      ].forEach(([type, opacity]) => {
+        const card = document.createElement('div');
+        card.className = 'tex-card';
+        card.appendChild(SlawnSVG.texture(type, { opacity, scale: 16 }));
+        const lbl = document.createElement('span');
+        lbl.textContent = type;
+        card.appendChild(lbl);
+        texGrid.appendChild(card);
+      });
+    }
+
+    function renderDonut() {
+      const wrap = document.getElementById('donutWrap');
+      const legend = document.getElementById('donutLegend');
+      const dLabel = document.getElementById('donutLabel');
+      const dVal = document.getElementById('donutVal');
+      const data = [
+        { label: 'Tipografi & Boşluk', value: 45, color: '#2F5D46' },
+        { label: 'Vektör & Doku', value: 30, color: '#8C6D46' },
+        { label: 'Mikro-Hareket', value: 15, color: '#4F6D7A' },
+        { label: 'Ses', value: 10, color: '#7B5B6E' }
+      ];
+      const svg = SlawnSVG.donut(data, {
+        size: 168,
+        strokeWidth: 14,
+        onSelect: (seg) => {
+          dLabel.textContent = seg.label;
+          dVal.textContent = `%${seg.value}`;
+        }
+      });
+      wrap.prepend(svg);
+      data.forEach((seg) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span><i class="dot" style="background:${seg.color}"></i>${seg.label}</span><strong>%${seg.value}</strong>`;
+        legend.appendChild(li);
+      });
+    }
+
+    document.getElementById('strokeSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-stroke]');
+      if (!btn) return;
+      currentStroke = Number(btn.dataset.stroke);
+      document.querySelectorAll('#strokeSeg button').forEach((b) => b.classList.toggle('active', b === btn));
+      renderIcons();
+    });
+
+    const themeBtn = document.getElementById('themeBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    function syncThemeBtn() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeIcon.innerHTML = '';
+      themeIcon.appendChild(SlawnSVG.icon(dark ? 'sun' : 'moon', { size: 16 }));
+      themeLabel.textContent = dark ? 'Açık' : 'Koyu';
+    }
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      syncThemeBtn();
+    });
+
+    syncThemeBtn();
+    renderIcons();
+    renderTextures();
+    renderDonut();
+  </script>
+</body>
+</html>

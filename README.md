@@ -66,6 +66,8 @@ slawn-design/
 │   ├── slawn-motion.js                    # 6 hareket ailesi, atlama-güvenli reveal & canlı sayaç motoru (v2.0)
 │   ├── slawn-sound.js                     # Kulak dostu ses kütüphanesi: 8 dünya × 14 olay, güvenlik zinciri (v1.0)
 │   ├── slawn-ses-onizleme.html            # Sesleri dinleme ve ölçme sayfası
+│   ├── slawn-svg.js                       # CSP uyumlu 25 UI ikonu, 4 inline mikro-doku ve halka grafik kiti (v1.0)
+│   ├── slawn-svg-onizleme.html            # İkon, çizgi kalınlığı ve mikro-doku canlı önizleme panosu
 │   └── slawn-stil-onizleme.html           # Aşama 0.5 canlı renk, gerçek font ve yüzey dokusu önizleme panosu
 ├── scripts/
 │   ├── dom-audit.js                       # Salt-okunur canlı DOM, kontrast, reveal ve a11y tarayıcısı
@@ -79,7 +81,8 @@ slawn-design/
     ├── kategori-referanslari.md           # Kategori bazlı dünya standardı tasarım referansları
     ├── ortam-rehberi.md                   # Web, Tauri/Electron CDP, Mobil/Android bağlantı tarifleri
     ├── rapor-sablonu.md                   # Kanıtlı bulgu kartları ve Önce → Sonra fikir matrisi
-    └── ses-ve-hareket-receteleri.md       # Hareket reçeteleri ve slawn-sound kullanım kuralları
+    ├── ses-ve-hareket-receteleri.md       # Hareket reçeteleri ve slawn-sound kullanım kuralları
+    └── svg-tasarim-rehberi.md             # Optik ızgara, CSP/DOM SVG tuzakları ve vektör zanaat kuralları
 ```
 
 ---
