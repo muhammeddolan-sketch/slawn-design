@@ -46,6 +46,7 @@ Kullanıcının bilinçaltında "bu ürün çok kaliteli" hissi yaratmasının a
 - **Okunabilir satır uzunluğu, sade ağırlık ve özgün font çifti:** Gövde metni `45–75` karakter genişliğinde, satır yüksekliği `1.4–1.6`; büyük başlıklarda satır yüksekliği sıkı (`1.05–1.2`) ve harf aralığı hafif dar (`-0.02em`..`-0.04em`). Ekranda en fazla 2–3 font ağırlığı kullan (`400`, `500`, `600/700`). Başlıklarda maskeli animasyon (`overflow: hidden`) kullanırken Türkçe alt/üst uzantıların (`ç, ş, g, p, y, İ, Ğ`) kesilmemesi için `padding-bottom: 0.18em; margin-bottom: -0.18em;` güvenli pay bırak. Her projeye refleks olarak `Inter` yapıştırmak yerine seçilen estetik dünyaya uygun Türkçe (`latin-ext`) destekli özgün bir font çifti seç → [design-md-sablonu.md](./design-md-sablonu.md).
 - **Tek baskın ışık kaynağı ve orantılı gölge:** Gerçekçi veya katmanlı yüzeylerde ışık tek yönden (genellikle saat 12 / üstten) gelir; gölge bulanıklığı nesnenin yükseklik algısıyla orantılı ve yüzeye hafifçe boyalı olur. Çelişen çoklu gölge + kalın beyaz çerçeve kombinasyonu amatör durur.
 - **Gerçek veriyle kırılmama:** Uzun başlıklar, garip dosya adları (`[2084192246845292544]` gibi ham ID ekleri) görsel gürültü yaratır; bunları temizlemek, tek satırda zarif kısaltmak (`ellipsis`) veya ikincil meta satırına indirmek okunabilirliği dramatik artırır.
+- **Yetim satır önleme, algısal renk ve güvenli alan:** Başlıklarda son satırda tek kelime (widow) kalmasını önlemek için `text-wrap: balance` (kısa paragraflarda `pretty`) kullan; algısal olarak eşit parlaklık/doygunluk gereken ton skalalarında `OKLCH` renk uzayından yararlan; mobil ve çentikli ekranlarda sabit üst/alt çubukları `env(safe-area-inset-*)` ile koru.
 
 ## 5. Hız Hissi ve Görünmez Mikro-Etkileşimler (Kowalski / Freiberg)
 
@@ -135,6 +136,17 @@ Ekran görüntüsüne tek bakışta "güzel görünüyor" deyip geçme; görünt
 4. **Mobil (`375×812`) & Kırpılma:** Yatay taşma `0px` mi, başlık veya sabit oklar metinle çakışıyor mu, Türkçe harf kuyrukları (`ç, ş, ğ, y`) veya buton metinleri kırpılıyor mu?
 
 **Zorunlu Öz-Eleştiri Kuralı:** İlk ekran görüntüsü incelemesinde kullanıcıya sunmadan önce **en az 2 somut kusur veya cilalama fırsatı** ara; gerçekten yoksa her 4 bölgenin neden temiz olduğunu kısa kanıtla doğrula.
+
+## 11. Algı Psikolojisi, Karar Yasaları ve Hata Toleransı
+
+İyi arayüz yalnızca göze hoş gelmez; insan algısının sınırlarıyla uyumlu çalışır:
+
+- **Doherty Eşiği (`< 400ms`), Spinner Gecikmesi (`300ms`) & Bekleme Psikolojisi:** `300ms`'den hızlı tamamlanan işlemlerde spinner/yükleme göstergesi çıkarma (yanıp sönme gürültüsü yaratır). `400ms`'yi aşan beklemelerde çıplak dönen daire yerine **Skeleton Screen** (içeriğin iskelet silüeti), **Goal Gradient** (`%0`'da donup kalmayan, başlangıç momentumu gösteren ilerleme çubuğu) veya **Labor Illusion** (arka planda ne yapıldığını kısa adımlarla hissettirme) kullan.
+- **Değişim Körlüğü (Change Blindness) & Nesne Sürekliliği (Object Constancy):** Ekranın uzak köşesinde sessizce güncellenen sayaç veya durum fark edilmez; kritik değişimi kısa bir parlama/iz veya öğe akışıyla görünür kıl. Liste/ızgara sıralandığında veya filtrelendiğinde öğeler ışınlanmamalı; yeni konumlarına akıcı biçimde kaymalıdır (FLIP / paylaşımlı geçiş).
+- **Fitts Yasası & Görünenden Büyük Tıklama Alanı (Bigger Hit Areas):** Sık kullanılan hedefler yakın ve erişilebilir olmalı; görsel olarak küçük duran ikon ve bağlantıların tıklanabilir alanı padding veya `::after` pseudo-element ile büyütülmelidir (`≥ 44px` dokunma hedefi).
+- **Hick & Miller Yasaları + Chunking (Parçalama):** Seçenek arttıkça karar süresi uzar; menü ve aksiyon gruplarında en sık 3–5 seçeneği öne çıkar, kalanını ikincil katmana indir. Kart numarası, telefon, IBAN veya doğrulama kodu gibi uzun dizileri tek blok yerine okunabilir gruplara böl (`Chunking`).
+- **Postel & Tesler Yasaları + Satır İçi Doğrulama (Inline Validation):** *Postel:* Dağınık kullanıcı girdisini reddetmek yerine otomatik temizle/formatla (fazla boşluk, tire, büyük/küçük harf). *Tesler:* Bir alandan çıkarılabilen bilgiyi kullanıcıya tekrar yazdırma. *Inline Validation:* Form hatalarını gönder düğmesine bastıktan sonra patlatma; ilk `blur` sonrasında veya yazarken (özellikle şifre kuralları gibi kümülatif gereksinimlerde) anlık satır içi geri bildirim ver.
+- **Poka-Yoke, Feedforward, Jakob & Von Restorff:** *Poka-yoke:* Geri alınamaz/yıkıcı işlemlerde bilinçli sürtünme veya geri alma (`Undo`) güvenlik ağı kur. *Feedforward:* Hover/odak anında eylemin sonucunu küçük bir önizlemeyle sezdir. *Jakob & Recognition over Recall:* Standart kalıpları alışılmış yerlerinde tut; kısayolları ve seçenekleri ezberletme, görünür ipucuyla hatırlat. *Von Restorff:* Ekranda gerçekten öne çıkması gereken tek öğeyi diğerlerinden net biçimde ayrıştır.
 
 ---
 

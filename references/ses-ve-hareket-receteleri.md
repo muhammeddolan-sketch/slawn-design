@@ -2,7 +2,7 @@
 
 Tek osilatörlü düz "bip" sesleri ve lineer CSS geçişleri arayüzü yapay/ucuz hissettirir. Aşağıda önce **doğrudan projeye kopyalanabilir sıfır bağımlılıklı `slawn-motion` kütüphanesi**, ardından dünya başına hareket karakteri ve en sonda **hazır ses kütüphanesi `slawn-sound`** (8 dünya × 14 olay, ölçülmüş) yer alır. Sesi elle reçeteden yazma; kütüphaneyi kopyala.
 
-## 0. Hazır Kütüphane: `assets/slawn-motion.css` + `assets/slawn-motion.js` (v2.0.0)
+## 0. Hazır Kütüphane: `assets/slawn-motion.css` + `assets/slawn-motion.js` (v2.1.0)
 
 Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı beyaz ışık geçişini tekrarlayıp **tekdüze/robotik** animasyonlar üretme. Doğrudan `assets/slawn-motion.css` + `assets/slawn-motion.js` dosyalarını hedef projeye kopyala ve sayfanın karakterine göre **6 farklı hareket ailesinden 3–4 tamamlayıcı primitif** eşleştir:
 
@@ -37,8 +37,18 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
   5. **Açılır Katmanlar & 4 Farklı Stagger Varyantı:**
      - `data-slawn-modal`, `data-slawn-drawer="bottom | right | left"`, `data-slawn-popover`, `data-slawn-panel="fade | slide | blur"`, `data-slawn-toast`, `SlawnMotion.closeModal(el)`.
      - `SlawnMotion.stagger(host, '.card', { max: 12, variant: 'up' | 'blur' | 'scale' | 'clip' })`: Liste ve filtre geçişlerinde projeye uygun stagger varyantı seç.
-  6. **Geri Bildirim & Durum Dönüşümü:**
-     - `SlawnMotion.confirmIcon(btn)`, `SlawnMotion.spinIcon(icon)`, `.sm-item-exit`, `.sm-progress-shimmer`, `.sm-complete-flash`, `[data-slawn-theme-fade]`.
+  6. **Geri Bildirim, Durum Dönüşümü & Seçmeli Metin Hareketi:**
+     - `SlawnMotion.confirmIcon(btn)` (`.sm-icon-crossfade` ile `scale(0.75) + blur(4px) → scale(1) + blur(0)` mikro ikon crossfade; hem `<i>` hem `<svg>` destekler), `SlawnMotion.spinIcon(icon)`, `.sm-item-exit`, `.sm-progress-shimmer`, `.sm-complete-flash`, `[data-slawn-theme-fade]`.
+     - **Button-to-Spinner Morph (`SlawnMotion.morphButton(btn, 'loading' | 'success' | 'error' | 'idle')` + `[data-slawn-morph]`):** Ayrı bir loader açmak yerine düğmenin kendisi yükleme/onay durumuna dönüşür; yerleşik `300ms` gecikmesiyle hızlı işlemlerde spinner yanıp sönmesini önler.
+     - **Paylaşımlı Öğe Geçişi / FLIP (`SlawnMotion.flip(els, mutateFn, { viewTransition })`):** Kart → detay, sıralama veya filtre geçişlerinde öğeler ışınlanmaz; ilk/son geometri arasında akıcı biçimde kayar (isteğe bağlı `View Transitions API`).
+     - **Kesintiye Uğratılabilir Hareket (`Interruptible Motion`):** `SlawnMotion.openModal` / `closeModal`, sekme değişimi ve basıp çekme etkileşimleri animasyon ortasında kilitlenmez; bekleyen zamanlayıcıyı iptal edip bulunduğu konumdan tersine akar.
+     - **Dokunmatik & Kaydırma Hisleri:** Yatay karusellerde `[data-slawn-snap]` (`.sm-snap-row` — `scroll-snap` kilidi), çekmece/sheet kapanışında yalnızca mesafe değil hız eşiği ve sınırda esneme (*rubber banding*) ile çalışan `SlawnMotion.attachFlingDismiss(drawer, onClose)`.
+     - **Seçmeli Editoryal Metin Hareketleri (`prefers-reduced-motion` güvenli):** `[data-slawn-text="rotate"]` (`data-words="Hızlı|Sakin|Net"`), `[data-slawn-text="marker"]` (vurgulayıcı çizgisi), `[data-slawn-text="strike"]` (üstü çizilerek değişim), `[data-slawn-text="weight"]` (değişken ağırlık) ve ölçülü `SlawnMotion.scramble(el, metin)`.
+
+**Doğal Hareket Fiziği İlkeleri (Robotik Hissi Kırma):**
+- **Yay yörüngesi (*Moving in Arcs*):** Kart/nesne taşıma ve fırlatma hareketlerinde düz mekanik çizgi yerine hafif yay eğrisi kullan.
+- **Hazırlık & Takip (*Anticipation & Follow-Through*):** Büyük bir açılış/zıplama öncesi mikro hazırlık, ana gövde durunca ikincil etiketin/ikonun `20–40ms` sonra yumuşakça oturması doğallık katar.
+- **Sahne Odağı (*Stage the Focus*):** Modal veya çekmece açıldığında arka katmanı (`[data-slawn-stage].sm-staged`) hafifçe sakinleştirip odağı ön katmanda topla.
 
 **Tekdüzelik Yasağı (Eşleştirme Kuralı):**
 - Aynı sayfada her şeye aynı `translateY(6px)` veya her düğmeye aynı `sheen` efektini kopyalama.

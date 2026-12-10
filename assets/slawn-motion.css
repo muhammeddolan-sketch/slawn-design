@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Slawn Motion v2.0.0 — Zero-Dependency UI Craft Animation Library
-   24+ Primitives across 6 Families · 5 Profiles (spring | snappy | silk | editorial | none)
-   Backwards-compatible with v1.x · Respects prefers-reduced-motion & [data-hareket="azalt"].
+   Slawn Motion v2.1.0 — Zero-Dependency UI Craft Animation Library
+   30+ Primitives across 6 Families · 5 Profiles (spring | snappy | silk | editorial | none)
+   Backwards-compatible with v1.x/v2.0 · Respects prefers-reduced-motion & [data-hareket="azalt"].
    ========================================================================== */
 
 :root,
@@ -582,12 +582,110 @@
 /* ==========================================================================
    FAMILY 6: Feedback, Morph, Progress Shimmer & Smooth Exits
    ========================================================================== */
-@keyframes smIconPop { 0% { opacity: 0; transform: scale(0.45) rotate(-20deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+@keyframes smIconPop { 0% { opacity: 0; filter: blur(4px); transform: scale(0.75); } 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
 @keyframes smIconSpin { 0% { opacity: 0; transform: rotate(-95deg) scale(0.55); } 100% { opacity: 1; transform: rotate(0deg) scale(1); } }
+@keyframes smSpin { to { transform: rotate(360deg); } }
 
 .sm-icon-spin { display: inline-block; animation: smIconSpin var(--sm-dur-mid) var(--sm-ease-pop) both; }
+.sm-icon-crossfade { animation: smIconPop var(--sm-dur-fast) var(--sm-ease) both; }
 .sm-icon-confirmed { color: var(--success, #1f7a4c) !important; border-color: var(--success, #1f7a4c) !important; }
-.sm-icon-confirmed i { animation: smIconPop var(--sm-dur-mid) var(--sm-ease-pop) both; }
+.sm-icon-confirmed i,
+.sm-icon-confirmed svg { animation: smIconPop var(--sm-dur-fast) var(--sm-ease-pop) both; }
+
+/* Button-to-Spinner / State Morph ([data-slawn-morph]) */
+[data-slawn-morph] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition:
+        background-color var(--sm-dur-mid) var(--sm-ease),
+        border-color var(--sm-dur-mid) var(--sm-ease),
+        color var(--sm-dur-mid) var(--sm-ease),
+        transform var(--sm-dur-fast) var(--sm-ease-pop);
+}
+[data-slawn-morph] .sm-morph-spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    display: inline-block;
+    animation: smSpin 680ms linear infinite;
+}
+[data-slawn-morph][data-state="loading"] { pointer-events: none; opacity: 0.9; }
+[data-slawn-morph][data-state="success"] { color: var(--success, #1f7a4c); }
+[data-slawn-morph][data-state="error"] { color: var(--danger, #c43d32); }
+
+/* Stage-the-focus backdrop dimming for overlays */
+[data-slawn-stage].sm-staged {
+    filter: blur(2px) saturate(0.92);
+    transform: scale(0.99);
+    transition: filter var(--sm-dur-mid) var(--sm-ease), transform var(--sm-dur-mid) var(--sm-ease);
+}
+
+/* Touch & Horizontal Carousel Snap */
+[data-slawn-snap],
+.sm-snap-row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+[data-slawn-snap] > *,
+.sm-snap-row > * {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+}
+
+/* Selective Editorial Text Motions (marker | strike | weight | rotate) */
+[data-slawn-text="marker"] {
+    background: linear-gradient(transparent 58%, var(--sm-marker, var(--sm-accent-soft)) 58%) no-repeat left bottom / 0% 100%;
+    transition: background-size var(--sm-dur-reveal) var(--sm-ease-curtain);
+}
+[data-slawn-text="marker"].sm-revealed,
+[data-slawn-text="marker"]:hover {
+    background-size: 100% 100%;
+}
+
+[data-slawn-text="strike"] {
+    position: relative;
+    display: inline-block;
+}
+[data-slawn-text="strike"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 54%;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--sm-dur-glide) var(--sm-ease-curtain);
+}
+[data-slawn-text="strike"].sm-revealed::after,
+[data-slawn-text="strike"].is-struck::after {
+    transform: scaleX(1);
+}
+
+[data-slawn-text="weight"] {
+    transition: font-weight var(--sm-dur-mid) var(--sm-ease), font-variation-settings var(--sm-dur-mid) var(--sm-ease);
+}
+[data-slawn-text="weight"]:hover {
+    font-variation-settings: "wght" 650;
+}
+
+[data-slawn-text="rotate"] {
+    display: inline-block;
+    transition: opacity var(--sm-dur-fast) var(--sm-ease), transform var(--sm-dur-fast) var(--sm-ease), filter var(--sm-dur-fast) var(--sm-ease);
+}
+[data-slawn-text="rotate"].sm-rot-out {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-6px);
+}
 
 @keyframes smFadeOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes smModalOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(8px) scale(0.965); } }

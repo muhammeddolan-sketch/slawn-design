@@ -7,7 +7,7 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 ## 1. İşlevsel ve Akış Hataları
 **Hata Avı:**
 - Tıklandığında hiçbir şey yapmayan ölü düğmeler, kırık bağlantılar (`404` / yanlış rota).
-- Form gönderiminde sessiz başarısızlık, eksik istemci/sunucu doğrulaması, hatalı alana odaklanmama.
+- Form gönderiminde sessiz başarısızlık, eksik istemci/sunucu doğrulaması, hatalı alana odaklanmama veya yalnızca `submit` sonrasında patlayan form hataları (`blur`/yazma anında inline validation eksikliği).
 - Boş durum (ilk kullanım, 0 arama sonucu), yükleme durumu ve hata durumu ekranlarının bozuk veya eksik olması.
 - Tarayıcı geri/ileri tuşu veya sayfa yenileme (`F5`) sonrası bozulan durum, kaybolan sekme/filtre veya tekrar gönderilen form.
 - Çift tıklamada yinelenen kayıt veya takılı kalan yükleme göstergesi.
@@ -21,7 +21,7 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 
 ## 2. Görsel ve Yerleşim Kusurları
 **Hata Avı:**
-- Taşan veya kesilen metinler (`overflow: hidden` nedeniyle kırpılan başlıklar, rozetler, ikonlar, odak halkaları).
+- Taşan veya kesilen metinler (`overflow: hidden` nedeniyle kırpılan başlıklar, rozetler, ikonlar, odak halkaları) veya başlıklarda son satırda tek kelimelik yetim satırlar (`widow` — `text-wrap: balance` eksikliği).
 - Üst üste binen öğeler, yanlış `z-index` (dropdown'ın kart altında kalması, modal arkasında kayan sayfa, mobilde süs SVG'lerinin metin/buton üstüne binmesi).
 - Hızlı kaydırmada veya `#çapa` bağlantısıyla atlayınca `opacity: 0` hâlinde gizli kalan scroll-reveal bölümleri; kaydırma ortasında açık zemin üstünde beyaz metne dönen yapışkan üst çubuklar.
 - Hizasız kolonlar, düzensiz boşluk ritmi, tablo/kartlarda kayan sütunlar.
@@ -40,7 +40,8 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 ## 3. Etkileşim, Durum ve Geri Bildirim
 **Hata Avı:**
 - Tıklanabilir öğede `cursor: pointer` veya hover/active geri bildiriminin olmaması; ya da tıklanmayan öğenin düğme gibi görünmesi.
-- Uzun süren işlemde (kaydet, sil, filtrele) yükleme/devre dışı durumu gösterilmemesi.
+- Uzun süren işlemde (`> 400ms`) yükleme/devre dışı durumu veya iskelet/momentum geri bildirimi gösterilmemesi; buna karşılık `< 300ms` hızlı işlemlerde gereksiz spinner yanıp sönmesi.
+- Sıralama veya filtrelemede liste/ızgara öğelerinin ışınlanması (object constancy / FLIP eksikliği) ve animasyon ortasında tıklanamayan veya iptal edilemeyen kilitli bileşenler (non-interruptible motion).
 - Kaydetme/güncelleme sonrası kullanıcının işlemin başarılı olup olmadığını anlayamaması (toast, durum rozeti veya geçiş eksikliği).
 - Modal/drawer açıldığında arka planın kaymaya devam etmesi, dışarı tıklayınca veya `Esc` ile kapanmaması.
 - Yıkıcı işlemlerde (sil, sıfırla) onay mekanizması veya geri alma (Undo) bulunmaması.
@@ -69,7 +70,7 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 - Mobil genişlikte (`375px`) yatay kaydırma çubuğu oluşması.
 - `44×44px` altında kalan veya birbirine yapışık dokunmatik hedefler (yanlışlıkla komşu düğmeye basma riski).
 - Yalnızca fare hover'ı ile açılan kritik menüler/bilgiler.
-- Sabit üst/alt çubukların sayfa içeriğini veya form düğmelerini kapatması.
+- Sabit üst/alt çubukların sayfa içeriğini, form düğmelerini veya çentikli ekranlarda `env(safe-area-inset-*)` güvenli alanlarını kapatması/taşması.
 - Geniş tabloların mobilde ekranı parçalaması (yatay kaydırma kabı veya kart dönüşümü eksikliği).
 
 **İyileştirme Fikri:**
