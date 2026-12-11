@@ -44,7 +44,7 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 - Sıralama veya filtrelemede liste/ızgara öğelerinin ışınlanması (object constancy / FLIP eksikliği) ve animasyon ortasında tıklanamayan veya iptal edilemeyen kilitli bileşenler (non-interruptible motion).
 - Kaydetme/güncelleme sonrası kullanıcının işlemin başarılı olup olmadığını anlayamaması (toast, durum rozeti veya geçiş eksikliği).
 - Modal/drawer açıldığında arka planın kaymaya devam etmesi, dışarı tıklayınca veya `Esc` ile kapanmaması.
-- Yıkıcı işlemlerde (sil, sıfırla) onay mekanizması veya geri alma (Undo) bulunmaması.
+- Yıkıcı işlemlerde (sil, sıfırla) onay mekanizması veya geri alma (Undo) bulunmaması; ya da kullanıcıyı yanıltan **Dark Pattern** kalıpları (gizlenen çıkış/iptal bağlantısı, önceden seçili onay kutuları, sahte aciliyet, asimetrik onay/reddet düğmeleri).
 
 **İyileştirme Fikri:**
 - Sık yapılan işlemlerde iyimser güncelleme (optimistic UI), satır içi düzenleme (inline edit) veya "Geri Al" bildirimi hız kazandırır mı?
@@ -96,7 +96,7 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 **Hata Avı:**
 - Tarayıcı konsolunda yakalanmamış JS hataları, React hydration/key uyarıları, CSP ihlalleri.
 - Arka planda dönen `4xx`/`5xx` veya gereksiz yinelenen ağ istekleri.
-- Sayfa/liste yüklenirken öğelerin zıplaması (Layout Shift / CLS) — görsel boyutlarının veya iskelet (skeleton) yer tutucularının eksik olması.
+- Sayfa/liste yüklenirken öğelerin zıplayıp yanlış tıklamaya yol açması (**Layout Shift / CLS** adayları — görsel/banner boyutlarının, sabit rezerve alanın veya iskelet yer tutucusunun eksik olması).
 - Sekme değiştirince veya geri dönünce tüm verinin baştan yavaşça yüklenmesi.
 
 **İyileştirme Fikri:**
