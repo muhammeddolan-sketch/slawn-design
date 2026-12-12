@@ -143,13 +143,22 @@
 
   // Başsız ölçüm: ?olc=1 → sonuç JSON olarak #olcum'a ve belge başlığına
   if (new URLSearchParams(location.search).has('olc')) {
+    // Ölçüm deterministik olsun: perde/gürültü varyasyonunun rastgeleliğini sabitle.
+    // (Canlı kullanımda %2'lik perde oynaması bilinçli; ölçümde ise tekrar üretilebilirlik gerekir.)
+    let seed = 0x5eed1234;
+    const gercekRandom = Math.random;
+    Math.random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
     hepsiniOlc().then((sonuc) => {
       tabloyaYaz(sonuc);
       const pre = document.getElementById('olcum');
       pre.textContent = JSON.stringify(sonuc.map((r) => ({ t: r.ad, o: r.o, tepe: +r.tepe.toFixed(1), ort: +r.ort.toFixed(1), sure: r.sure, tiz: +(r.tiz * 100).toFixed(1) })));
       pre.hidden = false;
       document.title = 'OLCUM-HAZIR';
-    }).catch((e) => { document.title = 'OLCUM-HATA ' + e.message; });
+    }).catch((e) => { document.title = 'OLCUM-HATA ' + e.message; })
+      .finally(() => { Math.random = gercekRandom; });
   }
 })();
 </script>
