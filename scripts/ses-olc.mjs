@@ -1,10 +1,11 @@
-// slawn-sound ölçümü: assets/slawn-ses-onizleme.html?olc=1 sayfasını başsız Chrome'da (CDP) açar,
+// slawn-sound ölçümü: assets/slawn-ses-onizleme.html?olc=1 sayfasını başsız Chrome/Edge'de (CDP) açar,
 // her dünya × olay sesini OfflineAudioContext ile çizdirir ve tepe / ortalama düzey, süre ve tiz payını
 // (3 kHz üstü enerji oranı) tablo olarak yazar. Ses duyulmadan "tiz yığıldı mı, düzeyler eşit mi" sorusunu yanıtlar.
 //
 //   node scripts/ses-olc.mjs                 (Chrome yolu: CHROME ortam değişkeni ya da bilinen konumlar)
 //   node scripts/ses-olc.mjs --json          (ham JSON)
 //
+// Gereksinim: Node >= 22 (global WebSocket) ve Chrome ya da Edge.
 // Eşikler (uyarı): tepe > −12 ya da < −30 dBFS (hover < −44), tiz payı > %8, etkileşim sesi (notify/success/open/loaded ve uzay dışı) > 450 ms (yankı kuyruğu dahil).
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -12,17 +13,28 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+if (typeof WebSocket === 'undefined') {
+  console.error(`ses-olc: Node >= 22 gerekir (global WebSocket yok; sürüm: ${process.version}).`);
+  console.error('Çözüm: Node 22+ kur ya da `npx -y node@22 scripts/ses-olc.mjs` çalıştır.');
+  process.exit(2);
+}
+
 const kok = dirname(dirname(fileURLToPath(import.meta.url)));
 const sayfa = pathToFileURL(join(kok, 'assets', 'slawn-ses-onizleme.html')).href + '?olc=1';
 const adaylar = [
   process.env.CHROME,
+  process.env.EDGE,
   process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
+  process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Microsoft/Edge/Application/msedge.exe'),
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge',
 ].filter(Boolean);
 const chrome = adaylar.find((y) => existsSync(y));
-if (!chrome) { console.error('Chrome bulunamadı: CHROME ortam değişkenini ver.'); process.exit(2); }
+if (!chrome) { console.error('Chrome/Edge bulunamadı: CHROME ya da EDGE ortam değişkenini ver.'); process.exit(2); }
 
 const port = 9400 + Math.floor(Math.random() * 400);
 const profil = mkdtempSync(join(tmpdir(), 'ses-olc-'));

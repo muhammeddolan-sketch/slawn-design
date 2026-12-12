@@ -2,6 +2,9 @@
 // Produces CANDIDATES only — confirm visually with a screenshot before reporting as bugs.
 // Filters out intentional off-screen closed drawers, horizontal scroll containers,
 // and links/buttons whose accessible name comes from an inner <img alt="..."> or aria-labelledby.
+// Target-size threshold: 24px at all widths (WCAG 2.5.8), 44px at <=480px.
+// Text clipping also catches elements cut by an ancestor's overflow: hidden/clip.
+// Contrast against image/gradient backgrounds is reported as manual, not as a risk.
 (() => {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -63,13 +66,20 @@
   function effectiveBg(el) {
     let cur = el;
     while (cur && cur !== document.documentElement) {
-      const bg = parseRgba(getComputedStyle(cur).backgroundColor);
-      if (bg && bg.a >= 0.45) return bg;
+      const st = getComputedStyle(cur);
+      if (st.backgroundImage && st.backgroundImage !== 'none') {
+        return { color: null, image: true };
+      }
+      const bg = parseRgba(st.backgroundColor);
+      if (bg && bg.a >= 0.45) return { color: bg, image: false };
       cur = cur.parentElement;
     }
-    return parseRgba(getComputedStyle(document.documentElement).backgroundColor) ||
-      parseRgba(getComputedStyle(document.body).backgroundColor) ||
-      { r: 255, g: 255, b: 255, a: 1 };
+    return {
+      color: parseRgba(getComputedStyle(document.documentElement).backgroundColor) ||
+        parseRgba(getComputedStyle(document.body).backgroundColor) ||
+        { r: 255, g: 255, b: 255, a: 1 },
+      image: false
+    };
   }
 
   function getAccessibleName(el) {
@@ -117,27 +127,38 @@
     .slice(0, 10)
     .map((el) => el.outerHTML.slice(0, 120));
 
-  const smallTargets = vw <= 480
-    ? [...document.querySelectorAll('button, a, input, select, [role="button"]')]
-        .filter((el) => {
-          if (isVisuallyHidden(el)) return false;
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44);
-        })
-        .slice(0, 15)
-        .map((el) => ({
-          label: (getAccessibleName(el) || el.tagName).slice(0, 40),
-          w: Math.round(el.getBoundingClientRect().width),
-          h: Math.round(el.getBoundingClientRect().height)
-        }))
-    : [];
+  const minTarget = vw <= 480 ? 44 : 24;
+  const targetSelector = vw <= 480
+    ? 'button, a, input, select, textarea, [role="button"], [role="link"], [role="switch"], [role="tab"]'
+    : 'button, input, select, textarea, [role="button"], [role="switch"], [role="tab"]';
+  const smallTargets = [...document.querySelectorAll(targetSelector)]
+    .filter((el) => {
+      if (isVisuallyHidden(el)) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (r.width < minTarget || r.height < minTarget);
+    })
+    .slice(0, 15)
+    .map((el) => ({
+      label: (getAccessibleName(el) || el.tagName).slice(0, 40),
+      w: Math.round(el.getBoundingClientRect().width),
+      h: Math.round(el.getBoundingClientRect().height),
+      min: minTarget
+    }));
 
-  const leakedSwitchCheckboxes = [...document.querySelectorAll('.switch input[type="checkbox"], [role="switch"] input[type="checkbox"]')]
+  const leakedSwitchDetails = [...document.querySelectorAll('.switch input[type="checkbox"], [role="switch"] input[type="checkbox"]')]
     .filter((el) => {
       const st = getComputedStyle(el);
       const r = el.getBoundingClientRect();
       return st.opacity !== '0' && r.width > 2 && r.height > 2;
-    }).length;
+    })
+    .slice(0, 10)
+    .map((el) => ({
+      id: el.id || null,
+      cls: (el.className || '').toString().slice(0, 48),
+      w: Math.round(el.getBoundingClientRect().width),
+      h: Math.round(el.getBoundingClientRect().height)
+    }));
+  const leakedSwitchCheckboxes = leakedSwitchDetails.length;
 
   // 1. Scroll-reveal elements stuck at opacity: 0 inside or above the current viewport
   const stuckRevealCandidates = [...document.querySelectorAll('section, article, main > div, [class*="reveal"], [class*="belir"], [data-reveal]')]
@@ -158,13 +179,19 @@
 
   // 2. Sticky/fixed top header low-contrast text vs effective backdrop
   const stickyHeaderContrastRisk = [];
+  const headerContrastManual = [];
   for (const hdr of document.querySelectorAll('header, nav, [role="banner"]')) {
     if (isVisuallyHidden(hdr)) continue;
     const st = getComputedStyle(hdr);
     if (st.position !== 'fixed' && st.position !== 'sticky') continue;
     const r = hdr.getBoundingClientRect();
     if (r.top > 8 || r.height < 32 || r.height > 160 || r.width < vw * 0.5) continue;
-    const bg = effectiveBg(hdr);
+    const bgInfo = effectiveBg(hdr);
+    if (bgInfo.image || !bgInfo.color) {
+      headerContrastManual.push({ header: (hdr.className || hdr.tagName).toString().slice(0, 40), reason: 'görselli/gradyan zemin — elle ölç' });
+      continue;
+    }
+    const bg = bgInfo.color;
     const links = [...hdr.querySelectorAll('a, button')].filter((el) => !isVisuallyHidden(el) && el.getBoundingClientRect().width > 0);
     for (const lnk of links.slice(0, 6)) {
       const fg = parseRgba(getComputedStyle(lnk).color);
@@ -253,6 +280,7 @@
 
   // 6. Fixed/sticky top header overlapping main headings or hero controls
   const headerOverlapCandidates = [];
+  const seenOverlaps = new Set();
   for (const hdr of document.querySelectorAll('header, nav, [role="banner"]')) {
     if (isVisuallyHidden(hdr)) continue;
     const st = getComputedStyle(hdr);
@@ -264,32 +292,65 @@
       const tr = target.getBoundingClientRect();
       if (tr.width < 12 || tr.height < 12) continue;
       if (tr.top < hr.bottom - 2 && tr.bottom > hr.top) {
+        const name = (getAccessibleName(target) || target.textContent || target.tagName).trim().slice(0, 40);
+        const key = `${name}|${Math.round(tr.top)}`;
+        if (seenOverlaps.has(key)) continue;
+        seenOverlaps.add(key);
         headerOverlapCandidates.push({
           headerBottom: Math.round(hr.bottom),
           targetTop: Math.round(tr.top),
-          target: (getAccessibleName(target) || target.textContent || target.tagName).trim().slice(0, 40)
+          target: name
         });
       }
     }
   }
 
   // 7. Horizontal/vertical text clipping on controls, tabs, and headings
-  const textClipCandidates = [...document.querySelectorAll('h1, h2, h3, a, button, [role="tab"]')]
-    .filter((el) => {
-      if (isVisuallyHidden(el)) return false;
-      const st = getComputedStyle(el);
-      if (st.overflowX === 'visible' && st.overflowY === 'visible') return false;
-      const r = el.getBoundingClientRect();
-      if (r.width < 20 || r.height < 14 || r.bottom < 0 || r.top > vh) return false;
-      return el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 3;
-    })
-    .slice(0, 10)
-    .map((el) => ({
-      tag: el.tagName,
-      text: (el.textContent || '').trim().slice(0, 40),
-      overflowW: Math.max(0, el.scrollWidth - el.clientWidth),
-      overflowH: Math.max(0, el.scrollHeight - el.clientHeight)
-    }));
+  //    Includes text cut by an ancestor's overflow: hidden/clip (the common
+  //    "kırpılan başlık" case), not just the element's own box.
+  const textClipCandidates = [];
+  for (const el of document.querySelectorAll('h1, h2, h3, a, button, [role="tab"]')) {
+    if (isVisuallyHidden(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 20 || r.height < 14 || r.bottom < 0) continue;
+    const st = getComputedStyle(el);
+    const ownClip = (st.overflowX !== 'visible' || st.overflowY !== 'visible')
+      && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 3);
+    if (ownClip) {
+      textClipCandidates.push({
+        tag: el.tagName,
+        text: (el.textContent || '').trim().slice(0, 40),
+        via: 'kendi kutusu',
+        overflowW: Math.max(0, el.scrollWidth - el.clientWidth),
+        overflowH: Math.max(0, el.scrollHeight - el.clientHeight)
+      });
+    } else {
+      let cur = el.parentElement;
+      while (cur && cur !== document.body) {
+        const cs = getComputedStyle(cur);
+        const clipsX = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+        const clipsY = cs.overflowY === 'hidden' || cs.overflowY === 'clip';
+        if (clipsX || clipsY) {
+          const cr = cur.getBoundingClientRect();
+          const contentRight = r.left - (cur.scrollLeft || 0) + Math.max(el.scrollWidth, el.clientWidth);
+          const contentBottom = r.top - (cur.scrollTop || 0) + Math.max(el.scrollHeight, el.clientHeight);
+          const cutX = clipsX && (contentRight > cr.right + 2 || r.left < cr.left - 2);
+          const cutY = clipsY && (contentBottom > cr.bottom + 2 || r.top < cr.top - 2);
+          if (cutX || cutY) {
+            textClipCandidates.push({
+              tag: el.tagName,
+              text: (el.textContent || '').trim().slice(0, 40),
+              via: 'ebeveyn taşması',
+              clippedBy: (cur.className || cur.tagName).toString().slice(0, 40)
+            });
+            break;
+          }
+        }
+        cur = cur.parentElement;
+      }
+    }
+    if (textClipCandidates.length >= 10) break;
+  }
 
   // 8. Above-the-fold density (interactive controls + badges inside initial viewport)
   const aboveFoldControls = [...document.querySelectorAll('a, button, input, select')]
@@ -314,10 +375,13 @@
     unnamedInteractive,
     smallTargetsCount: smallTargets.length,
     smallTargets,
+    smallTargetThreshold: minTarget,
     leakedSwitchCheckboxes,
+    leakedSwitchDetails,
     stuckRevealCount: stuckRevealCandidates.length,
     stuckRevealCandidates,
     stickyHeaderContrastRisk,
+    headerContrastManual,
     decorativeOverlapCandidates,
     nonKeyboardClickablesCount: nonKeyboardClickables.length,
     nonKeyboardClickables,
