@@ -4,18 +4,19 @@ Keşif yapacağın hedef arayüze göre doğru bağlantı ve gözlem kanalını 
 
 ## Ajana Göre Araç Eşleştirme (Taşınabilirlik)
 
-| Yetenek | Antigravity | Claude Code / Codex / Diğer Ajanlar |
+| Yetenek | Antigravity | Claude Code / Codex / OpenCode / Diğer Ajanlar |
 |---|---|---|
-| Canlı web gezinme & ekran görüntüsü | `browser` subagent (aynı akışta mevcut `conversationId` ile devam) | Chrome DevTools MCP (`navigate_page`, `take_screenshot`, `evaluate_script`) veya Playwright CLI/MCP |
+| Canlı web gezinme & ekran görüntüsü | `browser` subagent (aynı akışta mevcut `conversationId` ile devam) | Chrome DevTools MCP (`navigate_page`, `take_screenshot`, `evaluate_script`), Playwright MCP (`browser_tabs`, `browser_resize`, `browser_evaluate`, `browser_take_screenshot`) veya Playwright CLI |
 | Masaüstü (Tauri / Electron) | CDP (`--remote-debugging-port=9222`) + Node/Python CDP betiği | Aynı CDP protokolü + Chrome DevTools MCP veya Node CDP betiği |
 | Özel görsel / sprite üretimi | `image-generator` subagent | Ortamda varsa görsel üretim MCP/aracı; yoksa kullanıcı görseli veya el yapımı SVG/CSS sahne |
-| Şeffaf PNG sprite kesimi | `python scripts/sprite-cutout.py` | Aynı komut (`Pillow` gerekir) |
+| Şeffaf PNG sprite kesimi | `python scripts/sprite-cutout.py` | Aynı komut (`Pillow` gerekir; Windows'ta `py -3`) |
 
 ## 1. Web Uygulamaları (Localhost ve Canlı Siteler)
 
-### Birincil Kanal: Yerleşik `browser` Subagent
-- Canlı web sayfasını açmak, tıklamak, form doldurmak, ekran görüntüsü almak ve görsel inceleme yapmak için `browser` subagent'ını görevlendir.
-- Görev prompt'unda şu 4 şeyi açıkça ver:
+### Kanallar (Ajanına Göre Birini Seç)
+- **Antigravity:** Yerleşik `browser` subagent'ını görevlendir.
+- **Claude Code / Codex / OpenCode / diğerleri:** Ortamda hangisi varsa Chrome DevTools MCP veya Playwright MCP kullan (`browser_tabs` → `browser_resize` → `browser_evaluate` → `browser_take_screenshot`). Hiçbiri yoksa canlı gezinme yapılamaz; kullanıcıdan ekran görüntüsü/konsol çıktısı iste.
+- **Antigravity `browser` subagent'ı kullanıyorsan** görev prompt'unda şu 4 şeyi açıkça ver:
   1. **Hedef URL** ve gezilecek rotalar/akışlar.
   2. **Salt-okunur sınır:** Hangi düğmelere kesinlikle tıklanmayacağı (çıkış, silme, ödeme, gönderme).
   3. **Toplanacak kanıtlar:** Kritik ekranların ekran görüntüsü, konsol hataları, başarısız ağ istekleri (`>= 400`), test edilen viewport'lar (`1440×900` ve `375×812`).
@@ -81,6 +82,6 @@ Masaüstü kabuklarda DOM ve ekran görüntüsü okumak için Chrome DevTools Pr
 
 ## 4. Salt-Okunur Hızlı DOM Teşhis Betiği
 
-Web veya CDP ortamında her yeni ekranda [../scripts/dom-audit.js](../scripts/dom-audit.js) betiğini çalıştırarak yatay taşma, kırık görsel, erişilebilir adı olmayan düğmeler, `<44px` mobil hedefler ve toggle switch içine sızan gizli checkbox adaylarını topla.
+Web veya CDP ortamında her yeni ekranda [../scripts/dom-audit.js](../scripts/dom-audit.js) betiğini çalıştırarak yatay taşma, kırık görsel, erişilebilir adı olmayan düğmeler, tüm genişliklerde `<24px` (mobilde `<44px`) hedefler, ebeveyn tarafından kırpılan metinler, toggle switch içine sızan gizli checkbox adayları ve görselli zeminde "elle ölç" uyarısı üretilen header kontrast risklerini topla.
 
 > **Önemli teyit kuralı:** `dom-audit.js` kapalı çekmeceleri, yatay kaydırma kaplarını ve `alt` metinli `<img>` içeren linkleri otomatik eler; yine de çıktısı **aday listesidir**. Hiçbir madde ekran görüntüsü veya canlı gözle teyit edilmeden rapora kesin hata olarak yazılmaz.

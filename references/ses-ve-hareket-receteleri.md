@@ -11,7 +11,7 @@ Her projede aynı `translateY(6px)` solmasını veya tüm düğmelerde aynı bey
   - `snappy` *(Linear / Braun / Teenage Engineering)*: keskin mekanik tepki + pürüzsüz açılış ritmi (tüm eğriler tek tip değil, ritim kontrastlı).
   - `silk` *(Stripe Press / Lüks / Galeri)*: yumuşak, taşmasız dingin yavaşlama.
   - `editorial` *(Dergi / Mimari / Portföy)*: perde açılışı (`curtain-wipe`) ve maskeli tipografi temposu.
-  - `none` *(+ `[data-hareket="azalt"]` ve `prefers-reduced-motion: reduce`)*: tüm hareketleri otomatik sıfırlar ve gizli öğeleri anında görünür yapar.
+  - `none` *(+ `[data-hareket="azalt"]` ve `prefers-reduced-motion: reduce`)*: tüm hareketleri otomatik sıfırlar ve gizli öğeleri anında görünür yapar. `data-motion="none"` ile `data-hareket="azalt"` eşdeğerdir; projede hangisi varsa onu kullan, ikisini birden ekleme.
 
 - **6 Hareket Ailesi (24+ Primitif):**
   1. **Kaydırma & Sahne Koreografisi (`data-slawn-reveal="<tip>"` — atlama-güvenli `IntersectionObserver` + `revealPassed()`):**

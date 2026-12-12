@@ -78,7 +78,10 @@ Keşif turu bittiğinde çıktıyı aşağıdaki yapıda sun. Uzun raporları (�
 ## 5. Teknik Sağlık Özeti
 - **Konsol Hataları:** <Varsa benzersiz hata sayısı ve örnek mesajlar; yoksa "Gözlemlenmedi">
 - **Başarısız Ağ İstekleri (`4xx`/`5xx`):** <Endpoint + durum kodu listesi; yoksa "Gözlemlenmedi">
-- **Yatay Taşma / Kırık Görsel / Küçük Hedef:** <Hızlı teşhis betiği özeti>
+- **Yatay Taşma / Kırık Görsel / Küçük Hedef:** <Hızlı teşhis betiği özeti; `overflowX`, `smallTargetsCount`, `stuckRevealCount`, `tokenDrift.warning` değerleri>
+- **Tarama Kanıtı:** <`dom-audit.js` ham JSON dosyası veya en az 10 satırlık özeti; betik çalıştırılmadıysa "çalıştırılmadı" yaz>
+- **Ekran Görüntüsü İndeksi:** <masaüstü / mobil / koyu tema / modal / reduced-motion karelerinin dosya adları>
+- **Emülasyon Turları:** `prefers-reduced-motion` ✅/❌ · `forced-colors` ✅/❌ · `%200` zoom ✅/❌ · klavye-only ✅/❌
 
 ---
 

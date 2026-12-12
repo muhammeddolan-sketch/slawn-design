@@ -7,7 +7,7 @@ Mod B'de **tek satır HTML/CSS/JS kodu yazmadan önce** hedef projenin kök dizi
 
 > **Son güncelleme:** YYYY-AA-GG
 > **Görsel Dünya & Tek Malzeme Dili:** <ör. Refined Glassmorphism (Buzlu Cam + Gece Camı) / Editoryal Kâğıt & Zeytin / Saf Şematik Donanım>
-> **Hareket Profili:** `data-motion="spring | snappy | silk | none"` (varsayılan ses: kapalı)
+> **Hareket Profili:** `data-motion="spring | snappy | silk | editorial | none"` (varsayılan ses: kapalı; ses açıksa `slawn-sound` teması ayrıca yazılır)
 
 ---
 
