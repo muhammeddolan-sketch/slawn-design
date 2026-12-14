@@ -30,6 +30,7 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 - Kırık görseller, bulanık/bozuk en-boy oranlı resimler, tutarsız ikon stilleri (dolu/çizgili karışımı, farklı boyutlar).
 - **Görsel tutarlılık ve sahne sınırı çakışmaları:** Ön plandaki karakter, avatar, illüstrasyon veya etkileşimli öğelerin arka plandaki bölüm geçiş dikişi, ufuk/zemin çizgisi veya çerçeve kenarı tarafından kesilmesi; arka plan perspektifiyle uyumsuz yapay CSS efektleri (çember, çerçeve, gölge) veya aşırı soluklaştırılmış ön plan nesneleri.
 - Karanlık/aydınlık tema geçişinde sabit beyaz/siyah kalan bloklar veya okunmayan metinler.
+- **AI-Slop Yığılması (Pile-Up):** Aşırı `·` orta nokta ayırıcı, her kartta tekrarlı yumuşak gölge + yuvarlak renkli ikon kutusu ve jenerik hero rozetlerinin aynı ekranda birikerek şablon hissi vermesi.
 
 **İyileştirme Fikri:**
 - Görsel hiyerarşi zayıf mı? Sayfada her şey aynı ağırlıkta bağırıyorsa birincil/ikincil ayrımı nasıl netleşir?
@@ -39,12 +40,12 @@ Her ekranda yalnızca "ne bozuk?" sorusunu değil, "bu deneyim nasıl daha net, 
 
 ## 3. Etkileşim, Durum ve Geri Bildirim
 **Hata Avı:**
-- Tıklanabilir öğede `cursor: pointer` veya hover/active geri bildiriminin olmaması; ya da tıklanmayan öğenin düğme gibi görünmesi.
+- Etkileşimli bileşenlerin yalnızca `default` haliyle bırakılması: `cursor: pointer`, `hover`, `active/press`, `focus-visible`, `loading`, `disabled`, `success/error` (ve varsa `toggle` / `drag & drop`) durum matrisinin eksik olması; ya da tıklanmayan öğenin düğme gibi görünmesi.
 - Uzun süren işlemde (`> 400ms`) yükleme/devre dışı durumu veya iskelet/momentum geri bildirimi gösterilmemesi; buna karşılık `< 300ms` hızlı işlemlerde gereksiz spinner yanıp sönmesi.
 - Sıralama veya filtrelemede liste/ızgara öğelerinin ışınlanması (object constancy / FLIP eksikliği) ve animasyon ortasında tıklanamayan veya iptal edilemeyen kilitli bileşenler (non-interruptible motion).
 - Kaydetme/güncelleme sonrası kullanıcının işlemin başarılı olup olmadığını anlayamaması (toast, durum rozeti veya geçiş eksikliği).
 - Modal/drawer açıldığında arka planın kaymaya devam etmesi, dışarı tıklayınca veya `Esc` ile kapanmaması.
-- Yıkıcı işlemlerde (sil, sıfırla) onay mekanizması veya geri alma (Undo) bulunmaması; ya da kullanıcıyı yanıltan **Dark Pattern** kalıpları (gizlenen çıkış/iptal bağlantısı, önceden seçili onay kutuları, sahte aciliyet, asimetrik onay/reddet düğmeleri).
+- Geri alınabilir işlemlerde kullanıcıyı bölen gereksiz "Emin misiniz?" modalı kullanılması (anında uygula + `Geri Al / Undo` toast'ı yerine), gerçekten geri alınamaz yıkıcı işlemlerde ise güvenlik onayının eksik olması; ya da kullanıcıyı yanıltan **Dark Pattern** kalıpları (gizlenen çıkış/iptal bağlantısı, önceden seçili onay kutuları, sahte aciliyet, asimetrik onay/reddet düğmeleri).
 
 **İyileştirme Fikri:**
 - Sık yapılan işlemlerde iyimser güncelleme (optimistic UI), satır içi düzenleme (inline edit) veya "Geri Al" bildirimi hız kazandırır mı?
